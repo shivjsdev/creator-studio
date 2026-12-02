@@ -62,6 +62,9 @@ function normalizeAccount(raw = {}) {
     name: String(raw.name || raw.id || 'Account').trim(),
     handle: String(raw.handle || '').trim(),
     description: String(raw.description || '').trim(),
+    targetAudience: String(raw.targetAudience || '').trim(),
+    appSlug: String(raw.appSlug || raw.id || '').trim(),
+    websiteUrl: String(raw.websiteUrl || '').trim(),
     theme: String(raw.theme || 'cyan').trim(),
     credentials: {
       youtube: {
@@ -109,6 +112,9 @@ function bootstrapFromEnv(rootDir = ROOT_DIR) {
     name: 'Resonance Loops',
     handle: '@resonanceloops',
     description: 'Primary procedural audiovisual physics channel',
+    targetAudience: 'Audiovisual physics, math art, and relaxing ASMR loop fans',
+    appSlug: 'resonance-loops',
+    websiteUrl: 'https://resonance-loops-shivjsdevs-projects.vercel.app',
     credentials: {
       youtube: {
         clientId: merged.YOUTUBE_CLIENT_ID || '',
@@ -235,6 +241,9 @@ export function upsertAccount(input, rootDir = ROOT_DIR) {
     name: input.name ?? existing?.name ?? id,
     handle: input.handle ?? existing?.handle ?? '',
     description: input.description ?? existing?.description ?? '',
+    targetAudience: input.targetAudience ?? existing?.targetAudience ?? '',
+    appSlug: input.appSlug ?? existing?.appSlug ?? id,
+    websiteUrl: input.websiteUrl ?? existing?.websiteUrl ?? '',
     theme: input.theme ?? existing?.theme ?? 'cyan',
     platforms: { ...(existing?.platforms || defaultPlatforms()), ...(input.platforms || {}) },
     credentials: {
@@ -306,6 +315,9 @@ export function maskAccountsForClient(store) {
       name: a.name,
       handle: a.handle,
       description: a.description,
+      targetAudience: a.targetAudience || '',
+      appSlug: a.appSlug || a.id,
+      websiteUrl: a.websiteUrl || '',
       theme: a.theme || 'cyan',
       platforms: a.platforms,
       createdAt: a.createdAt,

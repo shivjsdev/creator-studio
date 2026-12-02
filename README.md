@@ -1,53 +1,40 @@
-# resonance-loops (`@resonanceloops`)
+# Creator Studio (`shivjsdev/creator-studio`)
 
-Procedural audiovisual physics simulations and automated daily short-form video generator.
+Multi-brand Turborepo + Next.js monorepo for managing multiple social media channels, each with its own publicly hosted website and a central local-only **Social Media Manager** for content generation, multi-account publishing, and analytics.
 
-## Social Media Branding
-- **Account Name:** Resonance Loops
-- **Handle:** `@resonanceloops` (backups: `@resonanceloops.fm`, `@sonicorbit`, `@pulsegeometry`)
+## Monorepo Structure
 
-## Features
-- **Interactive simulations** live in `simulations/<name>/index.html`. The current simulation is [Orbiting Rings](simulations/orbiting-rings/index.html): HTML5 Canvas + Web Audio, 60 FPS fixed-timestep physics, six shape types, Gap Escape & Hit-Counter modes, multiplier spawns, motion tails, bounce webs, 30 daily presets, and browser WebM recording.
-- **Tongue Drum Field** ([page](simulations/tongue-drum-field/index.html)) puts tuned steel-tongue nodes inside circular or hexagonal boundaries; moving balls collide with the nodes to play layered, resonant notes.
-- **Bamboo Rain** ([page](simulations/bamboo-rain/index.html)) sends falling balls through a configurable bamboo grid, with each impact playing its own hollow pitched tone.
-- **On-Demand Daily 3-Platform Video Generator ([scripts/daily-generator.mjs](scripts/daily-generator.mjs))**:
-  - Selects a simulation with `--simulation`; each simulation tracks its rendered runs independently in `output/<name>/history.json` and enters seeded Remix mode after its presets are used.
-  - Outputs **4 platform-optimized `.mp4` files** per run in `output/<name>/DayXX_<slug>/`:
-    - `youtube_shorts.mp4` (`1080×1920` @ `60 fps`)
-    - `instagram_reels.mp4` (`1080×1920` @ `30 fps`)
-    - `tiktok.mp4` (`1080×1920` @ `60 fps`)
-    - `facebook_reels.mp4` (`1080×1920` @ `60 fps`)
-  - Writes `meta.json` with separate `title`, `description`, `hashtags`, and `ctaText` fields, plus simulation settings and output files for future auto-posting scripts.
-
-## Usage
-```bash
-# Install Playwright & Chromium once
-npm install
-npx playwright install chromium
-
-# Start the Studio Landing Page & Social Upload Status Dashboard
-npm run serve
-# Then open http://127.0.0.1:4173/
-
-# Check produced videos and social media upload status in the terminal
-npm run status
-
-# Common video recording utility (record one simulation or --all)
-npm run record -- --simulation orbiting-rings
-npm run record -- --all
-
-# Verify a simulation's daily presets
-npm run verify:presets -- --simulation orbiting-rings
-npm run verify:tongue-drum
-npm run verify:bamboo-rain
-
-# Generate today's non-repeating videos for a chosen simulation
-npm run generate:daily -- --simulation orbiting-rings
-npm run generate:tongue-drum
-npm run generate:bamboo-rain
-
-# Optional: generate a specific day or cap duration for testing
-node scripts/daily-generator.mjs --simulation orbiting-rings --day 1 --max-seconds 15
+```text
+apps/
+  resonance-loops/       # Public Next.js website for @resonanceloops (deployed on Vercel)
+  social-media-manager/  # Local-only Next.js studio, video generator, and multi-account publisher
 ```
 
-To add another simulation, create `simulations/<lowercase-name>/index.html` and expose the same `window.__SIM_API__` methods used by Orbiting Rings (`getDailyPresets`, `loadConfig`, `dryRun`, `startCapture`, `getState`, and `stopCaptureBase64`). Then pass its folder name to the generator and verifier.
+- **Brand / Channel Websites (`apps/<brand-slug>`)**: Each social media brand gets its own Next.js app in `apps/` deployed publicly to Vercel, featuring its landing page, social links, legal pages, and interactive content.
+- **Social Media Manager (`apps/social-media-manager`)**: Runs locally only (`http://localhost:4173`). Manages per-account credentials (`data/accounts.json`, gitignored), themes, target audiences, public website URLs, video generation, scheduled uploads, and view analytics across all accounts.
+
+## Quick Start
+
+```bash
+npm install
+
+# Run all apps in development
+npm run dev
+
+# Or run individually
+npm run dev:web      # Resonance Loops public site (http://localhost:3000)
+npm run dev:manager  # Social Media Manager local studio (http://localhost:4173)
+
+# Build all apps
+npm run build
+```
+
+## Multi-Account CLI Usage
+
+Scripts in `apps/social-media-manager/scripts/` default to `activeAccountId` in `data/accounts.json` and accept `--account <id>`:
+
+```bash
+npm run status
+npm run generate:daily
+npm run upload:latest -- --account resonance-loops
+```

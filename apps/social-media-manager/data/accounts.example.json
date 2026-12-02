@@ -7,6 +7,10 @@
       "name": "Resonance Loops",
       "handle": "@resonanceloops",
       "description": "Primary procedural audiovisual physics channel",
+      "targetAudience": "Audiovisual physics, math art, and relaxing ASMR loop fans",
+      "appSlug": "resonance-loops",
+      "websiteUrl": "https://resonance-loops-shivjsdevs-projects.vercel.app",
+      "theme": "cyan",
       "credentials": {
         "youtube": {
           "clientId": "",

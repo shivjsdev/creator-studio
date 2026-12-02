@@ -33,6 +33,7 @@ export function SimulationDetailClient({
   const activeAccount =
     data.accounts.accounts.find((a) => a.id === data.accounts.activeAccountId) ||
     data.accounts.accounts[0];
+  const accountSiteUrl = (activeAccount?.websiteUrl || RESONANCE_LOOPS_URL).replace(/\/+$/, '');
 
   if (!sim) {
     return (
@@ -177,12 +178,12 @@ export function SimulationDetailClient({
 
         <div className="row">
           <a
-            href={`${RESONANCE_LOOPS_URL}/simulations/${sim.id}`}
+            href={`${accountSiteUrl}/simulations/${sim.id}`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn"
           >
-            View in Resonance Loops &raquo;
+            View on Website &raquo;
           </a>
           <button
             type="button"

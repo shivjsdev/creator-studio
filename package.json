@@ -1,9 +1,9 @@
 {
-  "name": "resonance-loops-monorepo",
+  "name": "creator-studio-monorepo",
   "version": "1.0.0",
   "private": true,
   "packageManager": "npm@11.9.0",
-  "description": "Monorepo for Resonance Loops (public simulation showcase) and Social Media Manager (local studio & multi-account publisher).",
+  "description": "Multi-brand creator studio monorepo: public brand websites (e.g. resonance-loops) and central local social-media-manager.",
   "workspaces": [
     "apps/*",
     "packages/*"

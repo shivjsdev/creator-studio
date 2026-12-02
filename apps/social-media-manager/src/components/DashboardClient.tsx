@@ -19,6 +19,7 @@ export function DashboardClient({ initialData }: { initialData: DashboardData })
   const activeAccount =
     data.accounts.accounts.find((a) => a.id === data.accounts.activeAccountId) ||
     data.accounts.accounts[0];
+  const accountSiteUrl = (activeAccount?.websiteUrl || RESONANCE_LOOPS_URL).replace(/\/+$/, '');
 
   const triggerGeneration = async (simulation?: string) => {
     setToast(null);
@@ -216,7 +217,7 @@ export function DashboardClient({ initialData }: { initialData: DashboardData })
                   History &amp; Analytics
                 </Link>
                 <a
-                  href={`${RESONANCE_LOOPS_URL}/simulations/${sim.id}`}
+                  href={`${accountSiteUrl}/simulations/${sim.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn"

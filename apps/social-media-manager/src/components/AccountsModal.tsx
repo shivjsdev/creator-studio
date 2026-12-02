@@ -8,6 +8,9 @@ export interface AccountRecord {
   name: string;
   handle: string;
   description: string;
+  targetAudience?: string;
+  appSlug?: string;
+  websiteUrl?: string;
   theme?: string;
   platforms: Record<string, boolean>;
   status: {
@@ -35,6 +38,9 @@ function emptyDraft(): AccountRecord {
     name: '',
     handle: '',
     description: '',
+    targetAudience: '',
+    appSlug: '',
+    websiteUrl: '',
     theme: 'cyan',
     platforms: {
       youtube_shorts: true,
@@ -251,6 +257,33 @@ export function AccountsModal({
                   value={editing.description}
                   placeholder="Channel notes"
                   onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label>Target Audience</label>
+                <input
+                  className="input"
+                  value={editing.targetAudience || ''}
+                  placeholder="e.g. Math art & ASMR loop fans"
+                  onChange={(e) => setEditing({ ...editing, targetAudience: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label>Public Website URL</label>
+                <input
+                  className="input"
+                  value={editing.websiteUrl || ''}
+                  placeholder="https://resonance-loops-shivjsdevs-projects.vercel.app"
+                  onChange={(e) => setEditing({ ...editing, websiteUrl: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label>App Slug (in apps/)</label>
+                <input
+                  className="input"
+                  value={editing.appSlug || ''}
+                  placeholder="resonance-loops"
+                  onChange={(e) => setEditing({ ...editing, appSlug: e.target.value })}
                 />
               </div>
               <div className="field">
