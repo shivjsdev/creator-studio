@@ -1,0 +1,1580 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3D Math Patterns — Resonance Loops</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #070a12;
+      color: #edf4ff;
+      font: 13px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+    .stage-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(ellipse at 42% 45%, #161d34, #070a12 74%);
+      min-width: 0;
+    }
+    .phone-frame {
+      position: relative;
+      height: min(92vh, 920px);
+      aspect-ratio: 9 / 16;
+      border: 1px solid #303f5c;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 90px #000b, 0 0 42px rgba(196, 181, 253, 0.08);
+      cursor: grab;
+      user-select: none;
+    }
+    .phone-frame:active { cursor: grabbing; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .audio-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 88px;
+      transform: translateX(-50%);
+      background: rgba(11, 15, 28, 0.86);
+      border: 1px solid #44567c;
+      color: #dce7ff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+      white-space: nowrap;
+    }
+    .audio-hint.visible { opacity: 1; }
+    .sidebar {
+      width: 356px;
+      flex-shrink: 0;
+      background: #101624;
+      border-left: 1px solid #242f47;
+      padding: 16px;
+      overflow-y: auto;
+      max-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid #242f47;
+      padding-bottom: 10px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; color: #c4b5fd; }
+    .brand span { font-size: 11px; color: #7e94ab; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #6ee7ff;
+      text-decoration: none;
+      margin-bottom: 4px;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .group {
+      background: #151d30;
+      border: 1px solid #26334f;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8da4bd;
+      font-weight: 700;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button, select, input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #344464;
+      border-radius: 8px;
+      background: #1b253c;
+      color: #f3f7fc;
+      font: inherit;
+    }
+    button { cursor: pointer; font-weight: 600; transition: filter 0.15s; }
+    button:hover { filter: brightness(1.12); }
+    button.primary { background: #5b3fd6; border-color: #8b74ff; }
+    button.secondary { background: #1d354d; border-color: #3d759c; color: #d6f4ff; }
+    button.record { background: #261a36; border-color: #7c5cff; color: #e9ddff; }
+    button.recording { background: #6b1d2f; border-color: #ff4d6d; color: #ffe3e8; }
+    .control { display: flex; flex-direction: column; gap: 5px; }
+    .control-head { display: flex; justify-content: space-between; font-size: 12px; color: #c9d8e8; }
+    .control-val { color: #c4b5fd; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: #a78bfa; cursor: pointer; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #c9d8e8;
+    }
+    .toggle-row input { accent-color: #a78bfa; width: 16px; height: 16px; cursor: pointer; }
+    .cta-box {
+      font-size: 12px;
+      color: #aec1d6;
+      background: #0f1524;
+      border: 1px solid #242f47;
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.4;
+    }
+    .sidebar-toggle {
+      display: none;
+      position: fixed;
+      right: 12px;
+      top: 12px;
+      z-index: 20;
+      width: auto;
+      padding: 8px 12px;
+      background: #151d30;
+      border: 1px solid #3c4f73;
+    }
+    @media (max-width: 900px) {
+      .sidebar-toggle { display: block; }
+      .sidebar {
+        position: fixed;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 15;
+        transform: translateX(100%);
+        transition: transform 0.2s;
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <button class="sidebar-toggle" id="sidebarToggle">Controls</button>
+  <div class="app-shell">
+    <main class="stage-area">
+      <div class="phone-frame" id="canvasWrapper" title="Click to Play / Pause • Drag to Orbit 3D Camera">
+        <canvas id="simCanvas" width="1080" height="1920"></canvas>
+        <div class="audio-hint visible" id="audioHint">Click or press Play • Drag to orbit in 3D</div>
+      </div>
+    </main>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div>
+          <a class="back-link" href="../../index.html">&larr; All Simulations</a>
+          <h1>3D Math Patterns</h1>
+        </div>
+        <span>@resonanceloops</span>
+      </div>
+
+      <section class="group">
+        <div class="group-title">Playback &amp; Recording</div>
+        <div class="btn-row">
+          <button id="play" class="primary">Play</button>
+          <button id="resetBtn">Reset</button>
+          <button id="randomSeedBtn">Remix</button>
+        </div>
+        <div class="btn-row-2">
+          <button id="topViewBtn" class="secondary">Toggle Top View</button>
+          <button id="recordBtn" class="record">Record WebM</button>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Daily Preset</span></div>
+          <select id="presetSelect"></select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Hook Title</span></div>
+          <input type="text" id="hookTitleInput" placeholder="Wait until the camera looks down at 10s..." />
+        </div>
+        <div class="toggle-row">
+          <label for="showHookToggle">Burn Hook Text into Canvas</label>
+          <input type="checkbox" id="showHookToggle" checked />
+        </div>
+        <div class="cta-box"><strong>Comment CTA:</strong> <span id="ctaText"></span></div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Pattern &amp; Cascade Levers</div>
+        <div class="control">
+          <div class="control-head"><span>Simulation Mode</span></div>
+          <select id="simModeSelect">
+            <option value="multiples">1. Multiples Arcs (2, 3, 4…)</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>3D Arc Layout</span></div>
+          <select id="layoutSelect">
+            <option value="golden">Golden Rosette (137.5°)</option>
+            <option value="mandala">Harmonic Mandala (30°)</option>
+            <option value="helical">Helical Ribbon Vortex</option>
+          </select>
+        </div>
+        <div class="toggle-row">
+          <label for="primesOnlyToggle">Primes Only (2, 3, 5, 7…)</label>
+          <input type="checkbox" id="primesOnlyToggle" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Exponential Zoom Rate</span><span class="control-val" id="zoomRateVal">0.31</span></div>
+          <input type="range" id="zoomRate" min="0.16" max="0.44" step="0.01" value="0.31" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Initial Speed (2, 4, 6…)</span><span class="control-val" id="baseSpeedVal">0.45x</span></div>
+          <input type="range" id="baseSpeed" min="0.2" max="1.6" step="0.05" value="0.45" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Wave Acceleration</span><span class="control-val" id="accelRateVal">0.58</span></div>
+          <input type="range" id="accelRate" min="0.15" max="1.4" step="0.05" value="0.58" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Max Active Waves</span><span class="control-val" id="maxWavesVal">42</span></div>
+          <input type="range" id="maxWaves" min="8" max="72" step="2" value="42" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Arc Radius Scale</span><span class="control-val" id="arcScaleVal">1.15x</span></div>
+          <input type="range" id="arcScale" min="0.6" max="2.0" step="0.05" value="1.15" />
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">3D Camera &amp; Reveal</div>
+        <div class="control">
+          <div class="control-head"><span>Top-Down Reveal Time</span><span class="control-val" id="revealTimeVal">10.0s</span></div>
+          <input type="range" id="revealTime" min="5" max="15" step="0.5" value="10" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>3D Orbit Speed</span><span class="control-val" id="orbitSpeedVal">0.22 rad/s</span></div>
+          <input type="range" id="orbitSpeed" min="-0.8" max="0.8" step="0.02" value="0.22" />
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Audio &amp; Visual Polish</div>
+        <div class="control">
+          <div class="control-head"><span>Musical Scale</span></div>
+          <select id="scaleSelect">
+            <option value="pentatonic_major">Pentatonic Major</option>
+            <option value="lydian">Lydian Celestial</option>
+            <option value="hirajoshi">Hirajoshi (Japanese)</option>
+            <option value="harmonic">Harmonic Overtones</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Color Palette</span></div>
+          <select id="paletteSelect">
+            <option value="cosmic">Cosmic Neon</option>
+            <option value="prism">Golden Prism</option>
+            <option value="matrix">Cyber Matrix</option>
+            <option value="solar">Solar Flare</option>
+          </select>
+        </div>
+        <div class="toggle-row">
+          <label for="showLabelsToggle">Show Number Line Labels</label>
+          <input type="checkbox" id="showLabelsToggle" checked />
+        </div>
+        <div class="toggle-row">
+          <label for="highlightPrimesToggle">Highlight Prime Origins</label>
+          <input type="checkbox" id="highlightPrimesToggle" checked />
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // ~137.507764°
+
+      const PALETTES = {
+        cosmic: {
+          bg: ['#050712', '#0b1026', '#110d24'],
+          spine: '#7dd3fc',
+          prime: '#fde047',
+          accent: '#c4b5fd',
+          hues: [192, 274, 326, 46, 158, 214, 294, 18, 174, 248]
+        },
+        prism: {
+          bg: ['#09070f', '#181128', '#22141f'],
+          spine: '#fde68a',
+          prime: '#6ee7ff',
+          accent: '#fbbf24',
+          hues: [42, 18, 342, 286, 198, 56, 312, 162, 28, 224]
+        },
+        matrix: {
+          bg: ['#030b08', '#071b14', '#0b261d'],
+          spine: '#6ee7b7',
+          prime: '#fef08a',
+          accent: '#34d399',
+          hues: [152, 172, 128, 192, 92, 162, 140, 206, 114, 182]
+        },
+        solar: {
+          bg: ['#0d060a', '#1e0d14', '#2b1210'],
+          spine: '#fdba74',
+          prime: '#7dd3fc',
+          accent: '#fb7185',
+          hues: [14, 34, 348, 50, 318, 24, 6, 282, 42, 336]
+        }
+      };
+
+      const SCALES = {
+        pentatonic_major: [196.0, 220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99],
+        lydian: [174.61, 196.0, 220.0, 246.94, 261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25],
+        hirajoshi: [196.0, 207.65, 261.63, 277.18, 349.23, 392.0, 415.30, 523.25, 554.37, 698.46],
+        harmonic: [164.81, 220.0, 247.22, 329.63, 370.0, 440.0, 493.88, 554.37, 659.25, 739.99, 880.0]
+      };
+
+      const DAILY_PRESETS = [
+        {
+          day: 1,
+          slug: 'golden-rosette-multiples',
+          title: 'Multiples in 3D — wait until the camera looks down at 10s',
+          cta: 'Did you expect that spiral flower from simple multiples? Comment below!',
+          targetDuration: 12,
+          config: {
+            mode: 'multiples',
+            layout: 'golden',
+            primesOnly: false,
+            zoomRate: 0.32,
+            baseSpeed: 0.45,
+            accelRate: 0.58,
+            maxWaves: 42,
+            arcScale: 1.15,
+            revealTime: 10.0,
+            revealDuration: 1.5,
+            orbitSpeed: 0.22,
+            scale: 'pentatonic_major',
+            palette: 'cosmic',
+            showLabels: true,
+            highlightPrimes: true,
+            showHook: true
+          }
+        },
+        {
+          day: 2,
+          slug: 'harmonic-mandala-12',
+          title: 'What happens when multiples curve into a 3D mandala?',
+          cta: 'Count the symmetry spokes when the camera reaches the top!',
+          targetDuration: 12,
+          config: {
+            mode: 'multiples',
+            layout: 'mandala',
+            primesOnly: false,
+            zoomRate: 0.31,
+            baseSpeed: 0.48,
+            accelRate: 0.62,
+            maxWaves: 48,
+            arcScale: 1.2,
+            revealTime: 10.0,
+            revealDuration: 1.5,
+            orbitSpeed: 0.28,
+            scale: 'lydian',
+            palette: 'prism',
+            showLabels: true,
+            highlightPrimes: true,
+            showHook: true
+          }
+        },
+        {
+          day: 3,
+          slug: 'prime-sieve-3d-rosette',
+          title: 'Only Prime Multiples in 3D — watch the hidden pattern emerge',
+          cta: 'Primes never get hit by earlier waves — spot the glowing gaps!',
+          targetDuration: 12,
+          config: {
+            mode: 'multiples',
+            layout: 'golden',
+            primesOnly: true,
+            zoomRate: 0.32,
+            baseSpeed: 0.50,
+            accelRate: 0.65,
+            maxWaves: 34,
+            arcScale: 1.25,
+            revealTime: 10.0,
+            revealDuration: 1.5,
+            orbitSpeed: 0.24,
+            scale: 'harmonic',
+            palette: 'matrix',
+            showLabels: true,
+            highlightPrimes: true,
+            showHook: true
+          }
+        },
+        {
+          day: 4,
+          slug: 'helical-ribbon-vortex',
+          title: 'Twisting 3D multiples into an exponential vortex',
+          cta: 'Which looked cooler: the side climb or the 10s top-down vortex?',
+          targetDuration: 12,
+          config: {
+            mode: 'multiples',
+            layout: 'helical',
+            primesOnly: false,
+            zoomRate: 0.32,
+            baseSpeed: 0.48,
+            accelRate: 0.60,
+            maxWaves: 40,
+            arcScale: 1.18,
+            revealTime: 10.0,
+            revealDuration: 1.5,
+            orbitSpeed: -0.26,
+            scale: 'hirajoshi',
+            palette: 'solar',
+            showLabels: true,
+            highlightPrimes: true,
+            showHook: true
+          }
+        },
+        {
+          day: 5,
+          slug: 'exponential-prime-surge',
+          title: 'Exponential zoom out: 2, 3, 5, 7… to 200 in 10 seconds',
+          cta: 'Follow for more 3D mathematical worlds — what pattern should we build next?',
+          targetDuration: 12,
+          config: {
+            mode: 'multiples',
+            layout: 'mandala',
+            primesOnly: true,
+            zoomRate: 0.35,
+            baseSpeed: 0.56,
+            accelRate: 0.78,
+            maxWaves: 44,
+            arcScale: 1.1,
+            revealTime: 10.0,
+            revealDuration: 1.5,
+            orbitSpeed: 0.32,
+            scale: 'pentatonic_major',
+            palette: 'cosmic',
+            showLabels: true,
+            highlightPrimes: true,
+            showHook: true
+          }
+        }
+      ];
+
+      const DEFAULT_SETUP = {
+        seed: 1001,
+        title: DAILY_PRESETS[0].title,
+        cta: DAILY_PRESETS[0].cta,
+        config: { ...DAILY_PRESETS[0].config }
+      };
+
+      function seeded(seed) {
+        let value = (seed || 1001) >>> 0;
+        return () => {
+          value += 0x6d2b79f5;
+          let t = value;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function isPrime(n) {
+        if (n < 2) return false;
+        if (n === 2 || n === 3) return true;
+        if (n % 2 === 0 || n % 3 === 0) return false;
+        for (let i = 5; i * i <= n; i += 6) {
+          if (n % i === 0 || n % (i + 2) === 0) return false;
+        }
+        return true;
+      }
+
+      function easeInOutQuint(x) {
+        const t = Math.max(0, Math.min(1, x));
+        return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+      }
+
+      const state = {
+        seed: DEFAULT_SETUP.seed,
+        rng: seeded(DEFAULT_SETUP.seed),
+        title: DEFAULT_SETUP.title,
+        cta: DEFAULT_SETUP.cta,
+        config: { ...DEFAULT_SETUP.config },
+        running: false,
+        completed: false,
+        elapsed: 0,
+        hits: 0,
+        waves: [],
+        rings: [],
+        numberPulses: new Map(),
+        stars: [],
+        highestTriggered: 2,
+        revealChordPlayed: false,
+        manualTopView: false,
+        manualOrbit: { active: false, azOffset: 0, elevOffset: 0 },
+        lastTime: performance.now(),
+        // Audio
+        audioCtx: null,
+        compressor: null,
+        masterGain: null,
+        mediaDest: null,
+        activeVoices: 0,
+        lastNoteTime: -1,
+        // Recording
+        recorder: null,
+        chunks: []
+      };
+
+      // ---- Procedural Web Audio ----
+      function createReverbImpulse(ac, duration = 2.4, decay = 2.8) {
+        const rate = ac.sampleRate;
+        const len = Math.floor(rate * duration);
+        const buf = ac.createBuffer(2, len, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          let lp = 0;
+          for (let i = 0; i < len; i++) {
+            const env = Math.pow(1 - i / len, decay) * Math.min(1, i / (rate * 0.02));
+            const white = Math.random() * 2 - 1;
+            lp = lp * 0.72 + white * 0.28;
+            data[i] = lp * env;
+          }
+        }
+        return buf;
+      }
+
+      function initAudio() {
+        if (state.audioCtx) {
+          if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+          return;
+        }
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ac = new AudioContext();
+        state.audioCtx = ac;
+        const now = ac.currentTime;
+
+        const comp = ac.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-18, now);
+        comp.knee.setValueAtTime(20, now);
+        comp.ratio.setValueAtTime(4, now);
+        comp.attack.setValueAtTime(0.008, now);
+        comp.release.setValueAtTime(0.24, now);
+
+        const master = ac.createGain();
+        master.gain.setValueAtTime(0.8, now);
+
+        const dry = ac.createGain();
+        dry.gain.setValueAtTime(0.75, now);
+
+        const conv = ac.createConvolver();
+        conv.buffer = createReverbImpulse(ac, 2.6, 2.7);
+        const wet = ac.createGain();
+        wet.gain.setValueAtTime(0.42, now);
+
+        comp.connect(dry).connect(master);
+        comp.connect(conv).connect(wet).connect(master);
+
+        state.mediaDest = ac.createMediaStreamDestination();
+        master.connect(ac.destination);
+        master.connect(state.mediaDest);
+
+        state.compressor = comp;
+        state.masterGain = master;
+      }
+
+      function playWaveNote(k, multipleIdx, panX = 0) {
+        if (!state.audioCtx || !state.compressor) return;
+        const ac = state.audioCtx;
+        const now = ac.currentTime;
+        if (state.activeVoices >= 18) return;
+        if (now - state.lastNoteTime < 0.032) return;
+        state.lastNoteTime = now;
+        state.activeVoices++;
+
+        const scale = SCALES[state.config.scale] || SCALES.pentatonic_major;
+        const idx = (k - 2 + (multipleIdx % 3)) % scale.length;
+        const octave = k <= 4 ? 1 : (multipleIdx % 4 === 0 ? 1.5 : 1);
+        const freq = Math.min(1400, scale[idx] * octave);
+
+        const voiceGain = ac.createGain();
+        const panner = ac.createStereoPanner ? ac.createStereoPanner() : null;
+        if (panner) {
+          panner.pan.setValueAtTime(Math.max(-0.75, Math.min(0.75, panX)), now);
+          voiceGain.connect(panner).connect(state.compressor);
+        } else {
+          voiceGain.connect(state.compressor);
+        }
+
+        const decay = Math.max(0.35, 0.95 - Math.min(0.45, k * 0.01));
+        voiceGain.gain.setValueAtTime(0.0005, now);
+        voiceGain.gain.linearRampToValueAtTime(0.14, now + 0.012);
+        voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+
+        const osc1 = ac.createOscillator();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc1.connect(voiceGain);
+
+        const osc2 = ac.createOscillator();
+        const g2 = ac.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2.0, now);
+        g2.gain.setValueAtTime(0.22, now);
+        osc2.connect(g2).connect(voiceGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + decay + 0.05);
+        osc2.stop(now + decay + 0.05);
+
+        osc1.onended = () => {
+          state.activeVoices = Math.max(0, state.activeVoices - 1);
+          voiceGain.disconnect();
+          if (panner) panner.disconnect();
+        };
+      }
+
+      function playRevealChord() {
+        if (!state.audioCtx || !state.compressor) return;
+        const scale = SCALES[state.config.scale] || SCALES.pentatonic_major;
+        const chordIndices = [0, 2, 4, 7];
+        chordIndices.forEach((ci, i) => {
+          setTimeout(() => {
+            if (!state.audioCtx || !state.compressor) return;
+            const ac = state.audioCtx;
+            const now = ac.currentTime;
+            const freq = scale[ci % scale.length];
+            const g = ac.createGain();
+            g.gain.setValueAtTime(0.0005, now);
+            g.gain.linearRampToValueAtTime(0.12, now + 0.06);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+            const osc = ac.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.connect(g).connect(state.compressor);
+            osc.start(now);
+            osc.stop(now + 2.3);
+          }, i * 85);
+        });
+      }
+
+      // ---- 3D Wave & Geometry Helpers ----
+      function getPalette() {
+        return PALETTES[state.config.palette] || PALETTES.cosmic;
+      }
+
+      function getWaveColor(k, waveIndex) {
+        const pal = getPalette();
+        const baseHue = pal.hues[waveIndex % pal.hues.length];
+        const shift = ((k * 13) % 24) - 12;
+        const h = (baseHue + shift + 360) % 360;
+        const s = isPrime(k) ? 94 : 80;
+        const l = isPrime(k) ? 66 : 58;
+        return { h, s, l, css: `hsl(${h}, ${s}%, ${l}%)`, bright: `hsl(${h}, 100%, 84%)` };
+      }
+
+      function getWaveAngle(k, waveIndex) {
+        const layout = state.config.layout || 'golden';
+        if (layout === 'mandala') {
+          return waveIndex * (Math.PI / 6); // 30° symmetry spokes (12-fold star)
+        }
+        return waveIndex * GOLDEN_ANGLE;
+      }
+
+      function sampleArcPoint(k, m, s, theta, arcScale, layout) {
+        const y0 = m * k;
+        const halfK = k * 0.5;
+        const ym = y0 + halfK;
+        const a = s * Math.PI;
+        const y = ym - halfK * Math.cos(a);
+        const r = halfK * arcScale * Math.sin(a);
+        let twist = 0;
+        if (layout === 'helical') {
+          twist = s * Math.PI * 1.15;
+        } else if (layout === 'mandala') {
+          // Graceful symmetric petal bow so top-down view forms curved lotus petals
+          twist = Math.sin(s * Math.PI * 2) * 0.24 * (m % 2 === 0 ? 1 : -1);
+        } else {
+          // Golden Rosette: organic curved teardrop petals from above
+          twist = (s - 0.5) * 0.52 + Math.sin(s * Math.PI) * 0.18;
+        }
+        const ang = theta + twist;
+        return {
+          x: r * Math.cos(ang),
+          y,
+          z: r * Math.sin(ang)
+        };
+      }
+
+      function spawnWave(k) {
+        const waveIndex = state.waves.length;
+        const theta = getWaveAngle(k, waveIndex);
+        const color = getWaveColor(k, waveIndex);
+        // Distinct increasing speed multiplier per wave k:
+        // k=2 starts slowest (1.0), k=3 enters with a distinctly livelier tempo,
+        // and higher k interweave at staggered accelerating speeds.
+        const harmonicJitter = ((k * 0.37) % 0.30);
+        const speedMult = k === 2 ? 1.0 : (0.94 + 0.14 * Math.log2(k) + harmonicJitter * 0.65);
+
+        state.waves.push({
+          k,
+          waveIndex,
+          prime: isPrime(k),
+          theta,
+          color,
+          speedMult,
+          age: 0,
+          hopIndex: 1, // current hop: hopIndex*k -> (hopIndex+1)*k (starts at k -> 2k)
+          progress: 0, // 0..1 along current hop
+          completedHops: [], // array of { m, points: [{x,y,z}...] }
+          maxY: k
+        });
+
+        state.numberPulses.set(k, {
+          life: 1.0,
+          color: isPrime(k) && state.config.highlightPrimes !== false ? getPalette().prime : color.css
+        });
+
+        // Subtle origin pulse on the number line
+        state.rings.push({
+          y: k,
+          r: 0.15,
+          maxR: Math.max(1.2, Math.min(8, k * 0.35)),
+          life: 1.0,
+          color: isPrime(k) && state.config.highlightPrimes !== false ? getPalette().prime : color.css
+        });
+      }
+
+      function buildStars() {
+        const rng = seeded(state.seed + 77);
+        state.stars = [];
+        for (let i = 0; i < 90; i++) {
+          state.stars.push({
+            x: rng() * W,
+            y: rng() * H,
+            r: 0.7 + rng() * 1.9,
+            alpha: 0.15 + rng() * 0.45,
+            phase: rng() * Math.PI * 2
+          });
+        }
+      }
+
+      function setConfig({ seed = DEFAULT_SETUP.seed, title = DEFAULT_SETUP.title, cta = DEFAULT_SETUP.cta, config = DEFAULT_SETUP.config }) {
+        state.seed = seed;
+        state.rng = seeded(seed);
+        state.title = title;
+        if (cta !== undefined) state.cta = cta;
+        state.config = { ...DEFAULT_SETUP.config, ...config };
+        state.elapsed = 0;
+        state.hits = 0;
+        state.completed = false;
+        state.waves = [];
+        state.rings = [];
+        state.numberPulses = new Map();
+        state.highestTriggered = 2;
+        state.revealChordPlayed = false;
+        state.manualTopView = false;
+        state.manualOrbit = { active: false, azOffset: 0, elevOffset: 0 };
+        buildStars();
+        // Start immediately with Wave 2 (2, 4, 6, 8...)
+        spawnWave(2);
+        syncControlsFromState();
+      }
+
+      // ---- 3D Camera Math ----
+      function getVisibleSpan(t) {
+        const revealTime = state.config.revealTime ?? 10.0;
+        const zoomRate = state.config.zoomRate ?? 0.32;
+        const clampedT = Math.min(t, revealTime);
+        const u = revealTime > 0 ? clampedT / revealTime : 1;
+        const startSpan = 6.0;
+        // Keep the initial ~5 seconds small and easy to read (6 -> ~13),
+        // then accelerate exponentially into the full 10s cascade (~145).
+        const effectiveT = 0.26 * clampedT + 0.74 * revealTime * Math.pow(u, 2.75);
+        return startSpan * Math.exp(zoomRate * effectiveT);
+      }
+
+      function getCameraParams() {
+        const t = state.elapsed;
+        const revealTime = state.config.revealTime ?? 10.0;
+        const revealDuration = state.config.revealDuration ?? 1.5;
+        const orbitSpeed = state.config.orbitSpeed ?? 0.22;
+        const arcScale = state.config.arcScale ?? 1.15;
+
+        const span = getVisibleSpan(t);
+        const fovDeg = 48;
+        const fovRad = (fovDeg * Math.PI) / 180;
+        const tanHalfFov = Math.tan(fovRad * 0.5);
+
+        // Ascent camera framing: number line starts near bottom and zooms out exponentially
+        const distAscent = (span * 0.5) / (0.34 * tanHalfFov);
+        const targetYAscent = span * 0.52;
+        const elevAscent = 0.24;
+        const azAscent = 0.35 + Math.min(t, revealTime) * orbitSpeed;
+
+        // Top-down camera framing at >= revealTime (or manual toggle)
+        let revealP = 0;
+        if (state.manualTopView) {
+          revealP = 1;
+        } else if (t > revealTime) {
+          revealP = easeInOutQuint((t - revealTime) / revealDuration);
+        }
+
+        const maxWaveK = state.waves.length ? state.waves[state.waves.length - 1].k : 2;
+        const maxWaveY = state.waves.reduce((acc, w) => Math.max(acc, w.maxY), span);
+        const maxArcR = Math.max(4, maxWaveK * 0.5 * arcScale);
+        const aspect = W / H;
+        const tanHalfHFov = tanHalfFov * aspect;
+        // Position camera cleanly above the top of the number line looking straight down into the radial pattern
+        const topOfLine = Math.max(span, maxWaveY);
+        const targetYTop = topOfLine * 0.45;
+        const minDistToClearTop = (topOfLine - targetYTop) + Math.max(18, maxArcR * 1.35);
+        const distForRosette = maxArcR / (0.39 * tanHalfHFov);
+        const distTop = Math.max(distForRosette, minDistToClearTop);
+        const elevTop = Math.PI * 0.5 - 0.002;
+        const postRevealT = Math.max(0, t - revealTime);
+        const azTop = azAscent + 0.52 + postRevealT * 0.16;
+
+        const az = azAscent + (azTop - azAscent) * revealP + state.manualOrbit.azOffset;
+        const elev = Math.max(-1.2, Math.min(Math.PI * 0.5 - 0.002,
+          elevAscent + (elevTop - elevAscent) * revealP + state.manualOrbit.elevOffset
+        ));
+        const dist = distAscent + (distTop - distAscent) * revealP;
+        const targetY = targetYAscent + (targetYTop - targetYAscent) * revealP;
+
+        const cosE = Math.cos(elev);
+        const sinE = Math.sin(elev);
+        const eye = {
+          x: dist * cosE * Math.cos(az),
+          y: targetY + dist * sinE,
+          z: dist * cosE * Math.sin(az)
+        };
+        const target = { x: 0, y: targetY, z: 0 };
+
+        // Gimbal-safe orthonormal basis (zero singularity at elev = 90°)
+        const fx = target.x - eye.x;
+        const fy = target.y - eye.y;
+        const fz = target.z - eye.z;
+        const fLen = Math.hypot(fx, fy, fz) || 1;
+        const forward = { x: fx / fLen, y: fy / fLen, z: fz / fLen };
+
+        const right = { x: Math.sin(az), y: 0, z: -Math.cos(az) };
+        const up = {
+          x: right.y * forward.z - right.z * forward.y,
+          y: right.z * forward.x - right.x * forward.z,
+          z: right.x * forward.y - right.y * forward.x
+        };
+
+        const focal = (H * 0.5) / tanHalfFov;
+        return { eye, target, forward, right, up, focal, span, revealP, dist, elev, az };
+      }
+
+      function project(pt, cam) {
+        const dx = pt.x - cam.eye.x;
+        const dy = pt.y - cam.eye.y;
+        const dz = pt.z - cam.eye.z;
+        const pz = dx * cam.forward.x + dy * cam.forward.y + dz * cam.forward.z;
+        if (pz <= 0.15) return null;
+        const px = dx * cam.right.x + dy * cam.right.y + dz * cam.right.z;
+        const py = dx * cam.up.x + dy * cam.up.y + dz * cam.up.z;
+        const scale = cam.focal / pz;
+        return {
+          x: W * 0.5 + px * scale,
+          y: H * 0.5 - py * scale,
+          z: pz,
+          scale
+        };
+      }
+
+      // ---- Simulation Step ----
+      function step(dt) {
+        if (!state.running) return;
+        state.elapsed += dt;
+
+        const baseSpeed = state.config.baseSpeed ?? 0.85;
+        const accelRate = state.config.accelRate ?? 0.58;
+        const maxWaves = state.config.maxWaves ?? 42;
+        const arcScale = state.config.arcScale ?? 1.15;
+        const layout = state.config.layout || 'golden';
+        const primesOnly = Boolean(state.config.primesOnly);
+        const revealTime = state.config.revealTime ?? 10.0;
+        const revealDuration = state.config.revealDuration ?? 1.5;
+
+        const span = getVisibleSpan(state.elapsed);
+        const maxReachY = span * 1.12;
+        const timelineU = Math.min(1, state.elapsed / Math.max(1, revealTime));
+        // Gentle, readable speed in the first 5s; ramps up smoothly with the exponential zoom-out
+        const phaseAccelScale = 0.24 + 2.1 * Math.pow(timelineU, 2.35);
+        let maxFrontierY = 2;
+
+        for (const wave of state.waves) {
+          wave.age += dt;
+          // Hold waves cleanly at the current exponential frontier so arcs never outrun the number line
+          if (wave.hopIndex * wave.k < maxReachY) {
+            const hopRate = Math.min(7.5, baseSpeed * wave.speedMult * (1 + accelRate * phaseAccelScale * Math.pow(wave.age, 1.25)));
+            wave.progress += hopRate * dt;
+
+            while (wave.progress >= 1.0 && wave.hopIndex * wave.k < maxReachY) {
+              wave.progress -= 1.0;
+              const m = wave.hopIndex;
+              const landingY = (m + 1) * wave.k;
+
+              // Pre-bake 3D points for the completed arc (keep full history for top-down reveal)
+              const segs = 16;
+              const pts = [];
+              for (let i = 0; i <= segs; i++) {
+                pts.push(sampleArcPoint(wave.k, m, i / segs, wave.theta, arcScale, layout));
+              }
+              wave.completedHops.push({ m, landingY, points: pts });
+
+              wave.hopIndex++;
+              state.hits++;
+
+              // Highlight the landed number badge right on the number line
+              state.numberPulses.set(landingY, { life: 1.0, color: wave.color.css });
+
+              // Ring pulse at the integer landing on the number line
+              if (landingY <= maxReachY * 1.15) {
+                state.rings.push({
+                  y: landingY,
+                  r: 0.12,
+                  maxR: Math.max(0.9, Math.min(6.5, wave.k * 0.24)),
+                  life: 1.0,
+                  color: wave.color.css
+                });
+                if (state.rings.length > 75) state.rings.shift();
+                playWaveNote(wave.k, wave.hopIndex, Math.cos(wave.theta) * 0.65);
+              }
+            }
+            if (wave.hopIndex * wave.k >= maxReachY) {
+              wave.progress = Math.min(wave.progress, 0.99);
+            }
+          }
+
+          const headY = (wave.hopIndex + Math.min(1, wave.progress)) * wave.k;
+          wave.maxY = Math.max(wave.maxY, headY);
+          if (headY > maxFrontierY) maxFrontierY = headY;
+        }
+
+        // Decay number-line landing badge pulses
+        for (const [num, pulse] of state.numberPulses.entries()) {
+          pulse.life -= dt * 1.4;
+          if (pulse.life <= 0) state.numberPulses.delete(num);
+        }
+
+        // Trigger next multiple waves as soon as any active line passes the next integer (3, 4, 5...)
+        while (state.waves.length < maxWaves) {
+          let nextK = state.highestTriggered + 1;
+          if (primesOnly) {
+            while (!isPrime(nextK)) nextK++;
+          }
+          if (maxFrontierY >= nextK) {
+            state.highestTriggered = nextK;
+            spawnWave(nextK);
+          } else {
+            break;
+          }
+        }
+
+        // Update 3D landing rings
+        for (let i = state.rings.length - 1; i >= 0; i--) {
+          const rg = state.rings[i];
+          rg.life -= dt * 1.45;
+          rg.r += (rg.maxR - rg.r) * Math.min(1, dt * 5.2);
+          if (rg.life <= 0) state.rings.splice(i, 1);
+        }
+
+        // Trigger top-down reveal chord & completion flag for short-form video capture
+        if (state.elapsed >= revealTime && !state.revealChordPlayed) {
+          state.revealChordPlayed = true;
+          playRevealChord();
+        }
+        if (!state.completed && state.elapsed >= revealTime + revealDuration) {
+          state.completed = true;
+        }
+      }
+
+      // ---- 3D Rendering ----
+      function drawPolyline3D(points, cam, strokeStyle, lineWidth, alpha = 1, glow = 0) {
+        if (points.length < 2) return;
+        ctx.save();
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth;
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (glow > 0) {
+          ctx.shadowColor = strokeStyle;
+          ctx.shadowBlur = glow;
+        }
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < points.length; i++) {
+          const p = project(points[i], cam);
+          if (!p) { started = false; continue; }
+          if (!started) {
+            ctx.moveTo(p.x, p.y);
+            started = true;
+          } else {
+            ctx.lineTo(p.x, p.y);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function render() {
+        const pal = getPalette();
+        const cam = getCameraParams();
+
+        // Background gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, pal.bg[0]);
+        grad.addColorStop(0.55, pal.bg[1]);
+        grad.addColorStop(1, pal.bg[2]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle starfield
+        ctx.save();
+        for (const st of state.stars) {
+          const twinkle = 0.65 + 0.35 * Math.sin(state.elapsed * 1.8 + st.phase);
+          ctx.fillStyle = `rgba(220, 236, 255, ${(st.alpha * twinkle).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Subtle 3D reference rings around the base plane (y = 0) for spatial grounding
+        const baseRadius = Math.max(4, Math.min(80, cam.span * 0.42));
+        for (let ringIdx = 1; ringIdx <= 3; ringIdx++) {
+          const r = (baseRadius * ringIdx) / 3;
+          const ringPts = [];
+          const segs = 48;
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            ringPts.push({ x: Math.cos(a) * r, y: 0, z: Math.sin(a) * r });
+          }
+          drawPolyline3D(ringPts, cam, pal.spine, 1.4, 0.09 + cam.revealP * 0.08, 0);
+        }
+
+        // Depth-sort waves back-to-front using each wave's radial midpoint
+        const arcScale = state.config.arcScale ?? 1.15;
+        const layout = state.config.layout || 'golden';
+        const sortedWaves = [...state.waves].map((wave) => {
+          const midPt = sampleArcPoint(wave.k, Math.max(1, wave.hopIndex - 1), 0.5, wave.theta, arcScale, layout);
+          const dx = midPt.x - cam.eye.x;
+          const dy = midPt.y - cam.eye.y;
+          const dz = midPt.z - cam.eye.z;
+          const depth = dx * cam.forward.x + dy * cam.forward.y + dz * cam.forward.z;
+          return { wave, depth };
+        }).sort((a, b) => b.depth - a.depth);
+
+        // Draw curved multiple arcs
+        const headComets = [];
+        for (const { wave } of sortedWaves) {
+          const revealBoost = 1 + cam.revealP * 0.35;
+          const baseWidth = Math.max(1.5, Math.min(4.6, (3.4 - wave.waveIndex * 0.035) * revealBoost));
+
+          // Completed arcs
+          for (let hi = 0; hi < wave.completedHops.length; hi++) {
+            const hop = wave.completedHops[hi];
+            const recency = (hi + 1) / Math.max(1, wave.completedHops.length);
+            const alpha = Math.min(0.92, (0.28 + recency * 0.48) * (1 + cam.revealP * 0.25));
+            drawPolyline3D(hop.points, cam, wave.color.css, baseWidth, alpha, wave.prime ? 10 : 5);
+          }
+
+          // Active growing arc
+          const activeSegs = Math.max(4, Math.ceil(wave.progress * 18));
+          const activePts = [];
+          for (let i = 0; i <= activeSegs; i++) {
+            const s = (i / activeSegs) * Math.min(1, wave.progress);
+            activePts.push(sampleArcPoint(wave.k, wave.hopIndex, s, wave.theta, arcScale, layout));
+          }
+          drawPolyline3D(activePts, cam, wave.color.bright, baseWidth + 1.1, 0.96, 16);
+
+          // Store comet head for crisp foreground rendering
+          const head3D = activePts[activePts.length - 1];
+          const head2D = head3D ? project(head3D, cam) : null;
+          if (head2D) {
+            headComets.push({ p: head2D, wave });
+          }
+        }
+
+        // Draw vertical number line spine (+Y)
+        const maxLineN = Math.ceil(Math.max(cam.span * 1.45, state.highestTriggered * 2.2, 12));
+        const spinePts = [];
+        const spineSegs = 28;
+        for (let i = 0; i <= spineSegs; i++) {
+          spinePts.push({ x: 0, y: (i / spineSegs) * maxLineN, z: 0 });
+        }
+        drawPolyline3D(spinePts, cam, pal.spine, 3.2, Math.max(0.25, 0.85 - cam.revealP * 0.45), 14);
+
+        // Draw 3D impact rings along the number line
+        for (const rg of state.rings) {
+          const pts = [];
+          const segs = 24;
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            pts.push({ x: Math.cos(a) * rg.r, y: rg.y, z: Math.sin(a) * rg.r });
+          }
+          drawPolyline3D(pts, cam, rg.color, 2.2, Math.max(0, rg.life * 0.75), 10);
+        }
+
+        // Adaptive number badges directly ON the vertical number line
+        const showLabels = state.config.showLabels !== false;
+        const highlightPrimes = state.config.highlightPrimes !== false;
+        const labelAlphaFade = Math.max(0, 1 - cam.revealP * 1.25);
+
+        if (labelAlphaFade > 0.02) {
+          let stepN = 1;
+          if (cam.span > 140) stepN = 20;
+          else if (cam.span > 70) stepN = 10;
+          else if (cam.span > 36) stepN = 5;
+          else if (cam.span > 18) stepN = 2;
+
+          const compact = cam.span > 22;
+          const fontSize = compact ? 20 : 25;
+          ctx.save();
+          ctx.font = `800 ${fontSize}px system-ui, -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          for (let n = 1; n <= maxLineN; n++) {
+            const prime = isPrime(n);
+            const showTick = (n === 1 || n % stepN === 0);
+            if (!showTick) continue;
+            const p = project({ x: 0, y: n, z: 0 }, cam);
+            if (!p || p.y < 155 || p.y > H - 125) continue;
+
+            const isOrigin = n <= state.highestTriggered && n >= 2;
+            const pulse = state.numberPulses.get(n);
+            const pulseBoost = pulse ? pulse.life : 0;
+
+            if (showLabels) {
+              const labelStr = String(n);
+              const badgeR = compact ? 16 : 21;
+              const badgeW = Math.max(badgeR * 2, labelStr.length * (fontSize * 0.62) + 16);
+              const badgeH = badgeR * 1.65;
+              const borderColor = pulse
+                ? pulse.color
+                : (prime && highlightPrimes ? pal.prime : pal.spine);
+
+              ctx.globalAlpha = labelAlphaFade * (isOrigin || pulseBoost > 0 ? 0.98 : 0.72);
+              ctx.shadowColor = borderColor;
+              ctx.shadowBlur = pulseBoost > 0 ? 18 * pulseBoost + 6 : (prime && highlightPrimes ? 8 : 4);
+              ctx.fillStyle = pulseBoost > 0.25 ? 'rgba(20, 28, 52, 0.96)' : 'rgba(9, 13, 26, 0.88)';
+              ctx.strokeStyle = borderColor;
+              ctx.lineWidth = pulseBoost > 0 ? 2.6 : (prime && highlightPrimes ? 2.0 : 1.3);
+
+              ctx.beginPath();
+              ctx.roundRect(p.x - badgeW * 0.5, p.y - badgeH * 0.5, badgeW, badgeH, 999);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.shadowBlur = 0;
+              ctx.fillStyle = pulseBoost > 0.35
+                ? '#ffffff'
+                : (prime && highlightPrimes ? pal.prime : '#f1f5f9');
+              ctx.fillText(labelStr, p.x, p.y + 1);
+            } else {
+              const dotR = prime && highlightPrimes ? 5.2 : 3.2;
+              ctx.globalAlpha = labelAlphaFade * (isOrigin ? 0.95 : 0.48);
+              ctx.fillStyle = prime && highlightPrimes ? pal.prime : pal.spine;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, dotR, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+
+        // Draw luminous comet heads
+        ctx.save();
+        for (const { p, wave } of headComets) {
+          if (p.x < -40 || p.x > W + 40 || p.y < -40 || p.y > H + 40) continue;
+          const r = Math.max(3.5, Math.min(9.5, 4.2 + (wave.prime ? 2.2 : 0.6)));
+          ctx.shadowColor = wave.color.bright;
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r * 0.58, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = wave.color.css;
+          ctx.globalAlpha = 0.65;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r * 1.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+
+        // Top hook title & subtle HUD overlay
+        drawHud(pal, cam);
+      }
+
+      function wrapText(text, maxWidth, font) {
+        ctx.font = font;
+        const words = String(text || '').split(/\s+/).filter(Boolean);
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function drawHud(pal, cam) {
+        if (state.config.showHook !== false && state.title) {
+          ctx.save();
+          const font = '800 44px system-ui, -apple-system, sans-serif';
+          const lines = wrapText(state.title, W - 120, font);
+          ctx.font = font;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+          ctx.shadowBlur = 18;
+          lines.forEach((line, idx) => {
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(line, W * 0.5, 92 + idx * 54);
+          });
+          ctx.restore();
+        }
+
+        // Bottom telemetry pill
+        ctx.save();
+        const phaseLabel = cam.revealP > 0.08
+          ? (cam.revealP > 0.92 ? 'TOP-DOWN PATTERN VIEW' : 'MOVING TO TOP VIEW…')
+          : 'EXPONENTIAL ASCENT';
+        const pillText = `${phaseLabel}  •  WAVES: ${state.waves.length}  •  N ≤ ${Math.round(cam.span)}  •  ${state.elapsed.toFixed(1)}s`;
+        ctx.font = '700 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const tw = ctx.measureText(pillText).width;
+        const pw = tw + 46;
+        const ph = 46;
+        const px = (W - pw) * 0.5;
+        const py = H - 94;
+
+        ctx.fillStyle = 'rgba(9, 13, 26, 0.74)';
+        ctx.strokeStyle = cam.revealP > 0.5 ? pal.prime : pal.accent;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(px, py, pw, ph, 999);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pillText, W * 0.5, py + ph * 0.5 + 1);
+        ctx.restore();
+      }
+
+      // ---- Main Loop ----
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - state.lastTime) / 1000));
+        state.lastTime = now;
+        if (state.running) {
+          step(dt);
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // ---- UI Bindings ----
+      const $ = (id) => document.getElementById(id);
+
+      function togglePlay() {
+        initAudio();
+        state.running = !state.running;
+        const playBtn = $('play');
+        if (playBtn) playBtn.textContent = state.running ? 'Pause' : 'Play';
+        const hint = $('audioHint');
+        if (hint) hint.classList.toggle('visible', !state.running);
+      }
+
+      function syncControlsFromState() {
+        const c = state.config;
+        const setVal = (id, val, lblId, fmt) => {
+          const el = $(id);
+          if (el && val !== undefined) el.value = String(val);
+          const lbl = lblId && $(lblId);
+          if (lbl && val !== undefined) lbl.textContent = fmt ? fmt(val) : String(val);
+        };
+        const setCheck = (id, val) => { const el = $(id); if (el) el.checked = Boolean(val); };
+
+        setVal('hookTitleInput', state.title);
+        setCheck('showHookToggle', c.showHook !== false);
+        setVal('simModeSelect', c.mode || 'multiples');
+        setVal('layoutSelect', c.layout || 'golden');
+        setCheck('primesOnlyToggle', Boolean(c.primesOnly));
+        setVal('zoomRate', c.zoomRate ?? 0.31, 'zoomRateVal', (v) => Number(v).toFixed(2));
+        setVal('baseSpeed', c.baseSpeed ?? 0.85, 'baseSpeedVal', (v) => `${Number(v).toFixed(2)}x`);
+        setVal('accelRate', c.accelRate ?? 0.58, 'accelRateVal', (v) => Number(v).toFixed(2));
+        setVal('maxWaves', c.maxWaves ?? 42, 'maxWavesVal');
+        setVal('arcScale', c.arcScale ?? 1.15, 'arcScaleVal', (v) => `${Number(v).toFixed(2)}x`);
+        setVal('revealTime', c.revealTime ?? 10.0, 'revealTimeVal', (v) => `${Number(v).toFixed(1)}s`);
+        setVal('orbitSpeed', c.orbitSpeed ?? 0.22, 'orbitSpeedVal', (v) => `${Number(v).toFixed(2)} rad/s`);
+        setVal('scaleSelect', c.scale || 'pentatonic_major');
+        setVal('paletteSelect', c.palette || 'cosmic');
+        setCheck('showLabelsToggle', c.showLabels !== false);
+        setCheck('highlightPrimesToggle', c.highlightPrimes !== false);
+        if ($('ctaText')) $('ctaText').textContent = state.cta || '';
+      }
+
+      function bindRange(id, lblId, key, { rebuild = false, fmt = (v) => String(v) } = {}) {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          const val = Number(el.value);
+          if (lblId && $(lblId)) $(lblId).textContent = fmt(val);
+          const nextConfig = { ...state.config, [key]: val };
+          if (rebuild) setConfig({ seed: state.seed, title: state.title, cta: state.cta, config: nextConfig });
+          else state.config = nextConfig;
+        });
+      }
+
+      function bindSelect(id, key, { rebuild = true } = {}) {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('change', () => {
+          const nextConfig = { ...state.config, [key]: el.value };
+          if (rebuild) setConfig({ seed: state.seed, title: state.title, cta: state.cta, config: nextConfig });
+          else state.config = nextConfig;
+        });
+      }
+
+      // Populate preset dropdown
+      const presetSelect = $('presetSelect');
+      DAILY_PRESETS.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = String(p.day);
+        opt.textContent = `Day ${p.day}: ${p.slug.replace(/-/g, ' ')}`;
+        presetSelect.appendChild(opt);
+      });
+      presetSelect.addEventListener('change', () => {
+        const p = DAILY_PRESETS.find((item) => item.day === Number(presetSelect.value));
+        if (p) setConfig({ seed: 1000 + p.day, title: p.title, cta: p.cta, config: p.config });
+      });
+
+      $('play').addEventListener('click', togglePlay);
+      $('resetBtn').addEventListener('click', () => {
+        setConfig({ seed: state.seed, title: state.title, cta: state.cta, config: state.config });
+      });
+      $('randomSeedBtn').addEventListener('click', () => {
+        const layouts = ['golden', 'mandala', 'helical'];
+        const pals = Object.keys(PALETTES);
+        const scales = Object.keys(SCALES);
+        const nextSeed = Math.floor(Math.random() * 90000) + 1000;
+        const r = seeded(nextSeed);
+        setConfig({
+          seed: nextSeed,
+          title: state.title,
+          cta: state.cta,
+          config: {
+            ...state.config,
+            layout: layouts[Math.floor(r() * layouts.length)],
+            palette: pals[Math.floor(r() * pals.length)],
+            scale: scales[Math.floor(r() * scales.length)],
+            primesOnly: r() > 0.55
+          }
+        });
+      });
+      $('topViewBtn').addEventListener('click', () => {
+        state.manualTopView = !state.manualTopView;
+        state.manualOrbit.azOffset = 0;
+        state.manualOrbit.elevOffset = 0;
+      });
+      $('sidebarToggle').addEventListener('click', () => $('sidebar').classList.toggle('open'));
+
+      // Interactive pointer: click toggles play, drag orbits 3D camera
+      const wrapper = $('canvasWrapper');
+      let dragStart = null;
+      let dragged = false;
+      wrapper.addEventListener('pointerdown', (e) => {
+        dragStart = { x: e.clientX, y: e.clientY, az: state.manualOrbit.azOffset, elev: state.manualOrbit.elevOffset };
+        dragged = false;
+        wrapper.setPointerCapture(e.pointerId);
+      });
+      wrapper.addEventListener('pointermove', (e) => {
+        if (!dragStart) return;
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        if (Math.hypot(dx, dy) > 6) {
+          dragged = true;
+          state.manualOrbit.azOffset = dragStart.az - dx * 0.0065;
+          state.manualOrbit.elevOffset = dragStart.elev + dy * 0.0055;
+        }
+      });
+      wrapper.addEventListener('pointerup', (e) => {
+        if (dragStart && !dragged) togglePlay();
+        dragStart = null;
+        try { wrapper.releasePointerCapture(e.pointerId); } catch {}
+      });
+
+      // Browser WebM Recorder button
+      let browserRecorder = null;
+      let browserChunks = [];
+      $('recordBtn').addEventListener('click', () => {
+        const btn = $('recordBtn');
+        if (browserRecorder && browserRecorder.state !== 'inactive') {
+          browserRecorder.stop();
+          btn.textContent = 'Record WebM';
+          btn.classList.remove('recording');
+          return;
+        }
+        initAudio();
+        if (!state.running) togglePlay();
+        const videoStream = canvas.captureStream(60);
+        const audioTracks = state.mediaDest ? state.mediaDest.stream.getAudioTracks() : [];
+        const combined = new MediaStream([...videoStream.getVideoTracks(), ...audioTracks]);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
+          : MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
+            ? 'video/webm;codecs=vp8,opus'
+            : 'video/webm';
+        browserChunks = [];
+        browserRecorder = new MediaRecorder(combined, { mimeType, videoBitsPerSecond: 12_000_000 });
+        browserRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) browserChunks.push(ev.data); };
+        browserRecorder.onstop = () => {
+          const blob = new Blob(browserChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `math-patterns-3d-seed-${state.seed}.webm`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+        };
+        browserRecorder.start(250);
+        btn.textContent = 'Stop & Save';
+        btn.classList.add('recording');
+      });
+
+      $('hookTitleInput').addEventListener('input', (e) => { state.title = e.target.value; });
+      $('showHookToggle').addEventListener('change', (e) => { state.config.showHook = e.target.checked; });
+      $('primesOnlyToggle').addEventListener('change', (e) => {
+        setConfig({ seed: state.seed, title: state.title, cta: state.cta, config: { ...state.config, primesOnly: e.target.checked } });
+      });
+      $('showLabelsToggle').addEventListener('change', (e) => { state.config.showLabels = e.target.checked; });
+      $('highlightPrimesToggle').addEventListener('change', (e) => { state.config.highlightPrimes = e.target.checked; });
+
+      bindSelect('simModeSelect', 'mode', { rebuild: true });
+      bindSelect('layoutSelect', 'layout', { rebuild: true });
+      bindSelect('scaleSelect', 'scale', { rebuild: false });
+      bindSelect('paletteSelect', 'palette', { rebuild: true });
+
+      bindRange('zoomRate', 'zoomRateVal', 'zoomRate', { fmt: (v) => v.toFixed(2) });
+      bindRange('baseSpeed', 'baseSpeedVal', 'baseSpeed', { fmt: (v) => `${v.toFixed(2)}x` });
+      bindRange('accelRate', 'accelRateVal', 'accelRate', { fmt: (v) => v.toFixed(2) });
+      bindRange('maxWaves', 'maxWavesVal', 'maxWaves');
+      bindRange('arcScale', 'arcScaleVal', 'arcScale', { rebuild: true, fmt: (v) => `${v.toFixed(2)}x` });
+      bindRange('revealTime', 'revealTimeVal', 'revealTime', { fmt: (v) => `${v.toFixed(1)}s` });
+      bindRange('orbitSpeed', 'orbitSpeedVal', 'orbitSpeed', { fmt: (v) => `${v.toFixed(2)} rad/s` });
+
+      // Initialize
+      setConfig(DEFAULT_SETUP);
+      requestAnimationFrame(loop);
+
+      // ---- Resonance Loops Standard Automation API ----
+      window.__SIM_API__ = {
+        getDailyPresets: () => DAILY_PRESETS,
+        getDefaultSetup: () => DEFAULT_SETUP,
+        loadConfig: (payload) => {
+          initAudio();
+          setConfig(payload || DEFAULT_SETUP);
+        },
+        start: () => {
+          initAudio();
+          state.running = true;
+          const playBtn = $('play');
+          if (playBtn) playBtn.textContent = 'Pause';
+          const hint = $('audioHint');
+          if (hint) hint.classList.remove('visible');
+        },
+        stepSeconds: (seconds) => {
+          const prev = state.running;
+          state.running = true;
+          const frames = Math.ceil(seconds * 60);
+          for (let i = 0; i < frames; i++) step(1 / 60);
+          render();
+          state.running = prev;
+        },
+        getState: () => ({
+          elapsed: state.elapsed,
+          bounceCount: state.hits,
+          completed: state.completed,
+          winner: state.completed ? `${state.waves.length} WAVES` : null,
+          activeRings: state.waves.length,
+          ballCount: Math.max(1, state.waves.length)
+        }),
+        dryRun: ({ seed, config, maxSeconds = 12 }) => {
+          const wasRunning = state.running;
+          state.running = false;
+          setConfig({ seed, title: '', config });
+          state.running = true;
+          const frames = Math.ceil(maxSeconds * 60);
+          for (let f = 0; f < frames; f++) {
+            step(1 / 60);
+            if (state.completed) break;
+          }
+          const result = {
+            elapsed: state.elapsed,
+            bounceCount: state.hits,
+            completed: state.completed,
+            winner: state.completed ? `${state.waves.length} WAVES` : null,
+            activeRings: state.waves.length,
+            ballCount: Math.max(1, state.waves.length)
+          };
+          state.running = wasRunning;
+          setConfig(DEFAULT_SETUP);
+          return result;
+        },
+        startCapture: () => {
+          initAudio();
+          const video = canvas.captureStream(60);
+          const tracks = state.mediaDest ? state.mediaDest.stream.getAudioTracks() : [];
+          state.recorder = new MediaRecorder(
+            new MediaStream([...video.getVideoTracks(), ...tracks]),
+            { mimeType: 'video/webm;codecs=vp8,opus', videoBitsPerSecond: 14_000_000 }
+          );
+          state.chunks = [];
+          state.recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) state.chunks.push(ev.data); };
+          state.recorder.start(250);
+          state.running = true;
+        },
+        stopCaptureBase64: () => new Promise((resolve) => {
+          if (!state.recorder || state.recorder.state === 'inactive') return resolve('');
+          state.recorder.onstop = async () => {
+            const bytes = new Uint8Array(await new Blob(state.chunks, { type: 'video/webm' }).arrayBuffer());
+            let binary = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+              binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            }
+            resolve(btoa(binary));
+          };
+          state.recorder.stop();
+          state.running = false;
+        })
+      };
+    })();
+  </script>
+  <script src="../shared/controls-collapse.js"></script>
+</body>
+</html>

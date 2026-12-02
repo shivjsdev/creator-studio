@@ -1,0 +1,1483 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-02T11:16:07.635Z",
+  "feedbackSummary": {
+    "totalEntriesWithAnalytics": 0,
+    "topSimulations": [],
+    "topGoalModes": [],
+    "topScales": [],
+    "topHashtagsByPlatform": {
+      "youtube_shorts": [],
+      "instagram_reels": [],
+      "tiktok": [],
+      "facebook_reels": []
+    },
+    "notes": [
+      "Target <= 17s duration with a clear race or escape winner for high completion rate.",
+      "Log end-of-day views, likes, and comments in the dashboard or via npm run log:performance to feed the next day's generation."
+    ]
+  },
+  "entries": [
+    {
+      "id": "2026-11-28-tongue-drum-escape",
+      "date": "2026-11-28",
+      "status": "planned",
+      "simulation": "tongue-drum-field",
+      "trendTopic": "Handpan & steel tongue drum calming focus loops",
+      "trendSources": [],
+      "seed": 1042,
+      "hookTitle": "Gold vs Cyan: Who unlocks & escapes the spinning drum first?",
+      "cta": "Which color did you pick before the gate opened?",
+      "config": {
+        "goalMode": "escape",
+        "unlockCount": 5,
+        "gapSize": 56,
+        "nodeCount": 11,
+        "fieldRadius": 420,
+        "boundary": "circle",
+        "rotSpeed": 0.45,
+        "ballCount": 3,
+        "ballRadius": 15,
+        "gravity": 110,
+        "restitution": 0.94,
+        "tailLength": 20,
+        "scale": "pentatonic_major",
+        "scaleOffset": 0,
+        "palette": 0,
+        "particles": true
+      },
+      "render": null,
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Gold vs Cyan: Spinning Steel Tongue Drum Escape! #shorts",
+          "topic": "Steel tongue drum physics escape",
+          "caption": "Charge 6 tongues to unlock the spinning exit gate. Which color did you pick?",
+          "hashtags": [
+            "#shorts",
+            "#tonguedrum",
+            "#satisfying",
+            "#handpan",
+            "#relaxingmusic"
+          ],
+          "bestTimeToPost": "18:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "Spinning Steel Tongue Drum Escape",
+          "topic": "Ambient handpan soundscape race",
+          "caption": "Gold vs Cyan inside a rotating steel tongue drum. Charge 6 notes to unlock the exit!",
+          "hashtags": [
+            "#reels",
+            "#tonguedrum",
+            "#satisfyingaudio",
+            "#ambientmusic",
+            "#sounddesign"
+          ],
+          "bestTimeToPost": "19:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Who escapes the spinning tongue drum first?",
+          "topic": "Satisfying music physics race",
+          "caption": "Pick Gold or Cyan before the gate unlocks! 6 notes to open the rim.",
+          "hashtags": [
+            "#satisfying",
+            "#tonguedrum",
+            "#asmrmusic",
+            "#oddlysatisfying",
+            "#fyp"
+          ],
+          "bestTimeToPost": "18:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "Gold vs Cyan Steel Tongue Drum Escape",
+          "topic": "Relaxing steel drum physics",
+          "caption": "Watch Gold and Cyan unlock the spinning steel tongue drum gate!",
+          "hashtags": [
+            "#reels",
+            "#relaxing",
+            "#tonguedrum",
+            "#satisfying",
+            "#music"
+          ],
+          "bestTimeToPost": "17:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        }
+      }
+    },
+    {
+      "id": "2026-11-28-bamboo-rain-race",
+      "date": "2026-11-28",
+      "status": "uploaded",
+      "simulation": "bamboo-rain",
+      "trendTopic": "Bamboo marimba & wooden ASMR percussion rhythms",
+      "trendSources": [],
+      "seed": 2042,
+      "hookTitle": "Gold vs Cyan vs Coral: First to 2 laps wins the bamboo race!",
+      "cta": "Did your color win the bamboo forest race?",
+      "config": {
+        "goalMode": "race",
+        "targetLaps": 2,
+        "portalWidth": 130,
+        "cols": 6,
+        "rows": 6,
+        "barWidth": 70,
+        "swaySpeed": 1.15,
+        "ballCount": 3,
+        "ballRadius": 14,
+        "gravity": 820,
+        "restitution": 0.72,
+        "tailLength": 20,
+        "scale": "pentatonic_major",
+        "scaleOffset": 0,
+        "palette": 2,
+        "particles": true
+      },
+      "render": {
+        "folder": "output/2026-11-28/bamboo-rain",
+        "durationSec": 11.77,
+        "winner": "CORAL",
+        "bounceCount": 53,
+        "renderedAt": "2026-11-28T22:01:32.314Z",
+        "files": {
+          "youtube_shorts": "output/2026-11-28/bamboo-rain/youtube_shorts.mp4",
+          "instagram_reels": "output/2026-11-28/bamboo-rain/instagram_reels.mp4",
+          "tiktok": "output/2026-11-28/bamboo-rain/tiktok.mp4",
+          "facebook_reels": "output/2026-11-28/bamboo-rain/facebook_reels.mp4"
+        }
+      },
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Gold vs Cyan vs Coral: Moving Bamboo Forest Race! #shorts",
+          "topic": "Bamboo xylophone physics race",
+          "caption": "First color to finish 2 laps through the gliding bamboo bars wins!",
+          "hashtags": [
+            "#shorts",
+            "#bamboo",
+            "#marimba",
+            "#satisfying",
+            "#asmr"
+          ],
+          "bestTimeToPost": "18:00 Europe/London",
+          "upload": {
+            "status": "uploaded",
+            "id": "GrLcORWAwaQ",
+            "url": "https://youtube.com/shorts/GrLcORWAwaQ",
+            "uploadedAt": "2026-11-29T04:29:21.474Z"
+          },
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "Moving Bamboo Forest 2-Lap Race",
+          "topic": "Wooden percussion ASMR race",
+          "caption": "Pick Gold, Cyan, or Coral! Every bounce plays a hollow bamboo note.",
+          "hashtags": [
+            "#reels",
+            "#bamboo",
+            "#woodenasmr",
+            "#satisfying",
+            "#musicloop"
+          ],
+          "bestTimeToPost": "19:30 Europe/London",
+          "upload": {
+            "status": "uploaded",
+            "id": "18130802776896796",
+            "uploadedAt": "2026-11-29T04:29:55.306Z"
+          },
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Pick your color: 2-lap bamboo rain race!",
+          "topic": "Satisfying bamboo rhythm race",
+          "caption": "Gold vs Cyan vs Coral — who makes it through the moving bamboo bars first?",
+          "hashtags": [
+            "#satisfying",
+            "#bamboo",
+            "#asmr",
+            "#marbleRace",
+            "#fyp"
+          ],
+          "bestTimeToPost": "19:00 Europe/London",
+          "upload": {
+            "status": "failed",
+            "error": "TikTok init failed: {\"error\":{\"code\":\"unaudited_client_can_only_post_to_private_accounts\",\"message\":\"Please review our integration guidelines at https://developers.tiktok.com/doc/content-sharing-guidelines/\",\"log_id\":\"20261129042956F8BFE0DCBB73F0040DFD\"}}",
+            "failedAt": "2026-11-29T04:29:56.544Z"
+          },
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "3-Color Moving Bamboo Forest Race",
+          "topic": "Bamboo rain sound race",
+          "caption": "Which color finishes 2 laps through the moving bamboo bars first?",
+          "hashtags": [
+            "#reels",
+            "#bamboo",
+            "#satisfying",
+            "#music",
+            "#relaxing"
+          ],
+          "bestTimeToPost": "17:30 Europe/London",
+          "upload": {
+            "status": "failed",
+            "error": "Facebook Reels init failed: {\"error\":{\"message\":\"Error validating access token: Session has expired on Saturday, 28-Nov-26 16:00:00 PST. The current time is Saturday, 28-Nov-26 20:29:57 PST.\",\"type\":\"OAuthException\",\"code\":190,\"error_subcode\":463,\"fbtrace_id\":\"AsbcUKQ941KWZnSTTdQCAOD\"}}",
+            "failedAt": "2026-11-29T04:29:57.388Z"
+          },
+          "analytics": null
+        }
+      }
+    },
+    {
+      "id": "2026-11-28-tongue-drum-rainfall-escape",
+      "date": "2026-11-28",
+      "status": "rendered",
+      "simulation": "tongue-drum-field",
+      "trendTopic": "15-second mind reset & rainfall arpeggio steel tongue drum ASMR",
+      "trendSources": [
+        "hluru.net",
+        "youtube.com"
+      ],
+      "seed": 3210,
+      "hookTitle": "Listen for 15s if your mind is racing — who unlocks & escapes first?",
+      "cta": "Did Gold, Cyan, or Coral calm your mind and escape first?",
+      "config": {
+        "goalMode": "escape",
+        "unlockCount": 5,
+        "gapSize": 52,
+        "nodeCount": 11,
+        "fieldRadius": 420,
+        "boundary": "circle",
+        "rotSpeed": 0.4,
+        "ballCount": 3,
+        "ballRadius": 15,
+        "gravity": 95,
+        "restitution": 0.94,
+        "tailLength": 24,
+        "scale": "lydian",
+        "scaleOffset": 1,
+        "palette": 0,
+        "particles": true
+      },
+      "render": {
+        "folder": "output/2026-11-28/tongue-drum-field",
+        "durationSec": 14.6,
+        "winner": "CORAL",
+        "bounceCount": 36,
+        "renderedAt": "2026-11-28T20:37:24.859Z",
+        "files": {
+          "youtube_shorts": "output/2026-11-28/tongue-drum-field/youtube_shorts.mp4",
+          "instagram_reels": "output/2026-11-28/tongue-drum-field/instagram_reels.mp4",
+          "tiktok": "output/2026-11-28/tongue-drum-field/tiktok.mp4",
+          "facebook_reels": "output/2026-11-28/tongue-drum-field/facebook_reels.mp4"
+        }
+      },
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Listen for 15s if your mind is racing — Steel Tongue Drum Escape #shorts",
+          "topic": "15-second mind reset steel tongue drum ASMR",
+          "caption": "Rainfall arpeggio tones on a spinning steel tongue drum. 5 notes unlock the exit gate — which color escapes first?",
+          "hashtags": [
+            "#shorts",
+            "#tonguedrum",
+            "#handpan",
+            "#soundbath",
+            "#stressrelief",
+            "#satisfying"
+          ],
+          "bestTimeToPost": "18:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "15-Second Mind Reset: Spinning Steel Tongue Drum",
+          "topic": "Zero-effort relaxation handpan loop",
+          "caption": "Drop your shoulders for 15 seconds. Gold, Cyan, and Coral unlock the spinning steel drum gate.",
+          "hashtags": [
+            "#reels",
+            "#tonguedrum",
+            "#soundbath",
+            "#asmrmusic",
+            "#calming",
+            "#satisfyingaudio"
+          ],
+          "bestTimeToPost": "19:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Listen for 15 seconds if your mind is racing",
+          "topic": "Before/after stress relief tongue drum race",
+          "caption": "Pick Gold, Cyan, or Coral before the 5th tongue unlocks the spinning rim.",
+          "hashtags": [
+            "#satisfying",
+            "#tonguedrum",
+            "#asmr",
+            "#stressrelief",
+            "#soundhealing",
+            "#fyp"
+          ],
+          "bestTimeToPost": "18:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "15-Second Calming Steel Tongue Drum Escape",
+          "topic": "Relaxing acoustic percussion physics",
+          "caption": "A 15-second rainfall arpeggio reset on a spinning steel tongue drum. Which color escapes first?",
+          "hashtags": [
+            "#reels",
+            "#relaxingmusic",
+            "#tonguedrum",
+            "#satisfying",
+            "#peaceful"
+          ],
+          "bestTimeToPost": "17:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        }
+      }
+    },
+    {
+      "id": "2026-11-28-orbiting-rings-escape",
+      "date": "2026-11-28",
+      "status": "rendered",
+      "simulation": "orbiting-rings",
+      "trendTopic": "Hypnotic spinning rings & arpeggio escape loops",
+      "trendSources": [
+        "youtube.com"
+      ],
+      "seed": 4136,
+      "hookTitle": "Red vs Cyan: Which ball escapes the 3 spinning rings first?",
+      "cta": "Did Red or Cyan escape first?",
+      "config": {
+        "shape": "hexagon",
+        "ringCount": 3,
+        "gapsPerRing": 1,
+        "gapSize": 46,
+        "rotSpeed": 1.15,
+        "breakMode": "escape",
+        "ballCount": 2,
+        "multiplier": 1,
+        "ballRadius": 14,
+        "gravity": 660,
+        "restitution": 1.01,
+        "tailLength": 26,
+        "bounceWeb": false,
+        "scale": "interstellar",
+        "instrument": "harp",
+        "layering": true,
+        "palette": "cyberpunk",
+        "particles": true,
+        "specialMode": "duel"
+      },
+      "render": {
+        "folder": "output/2026-11-28/orbiting-rings",
+        "durationSec": 14.55,
+        "winner": null,
+        "bounceCount": 75,
+        "renderedAt": "2026-11-28T22:02:00.054Z",
+        "files": {
+          "youtube_shorts": "output/2026-11-28/orbiting-rings/youtube_shorts.mp4",
+          "instagram_reels": "output/2026-11-28/orbiting-rings/instagram_reels.mp4",
+          "tiktok": "output/2026-11-28/orbiting-rings/tiktok.mp4",
+          "facebook_reels": "output/2026-11-28/orbiting-rings/facebook_reels.mp4"
+        }
+      },
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Red vs Cyan: Spinning Hexagon Escape Race! #shorts",
+          "topic": "Spinning ring escape music physics",
+          "caption": "2 balls, 3 spinning hexagons — every bounce plays the next harp note!",
+          "hashtags": [
+            "#shorts",
+            "#satisfying",
+            "#physics",
+            "#musicloop",
+            "#oddlysatisfying"
+          ],
+          "bestTimeToPost": "18:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "Red vs Cyan Spinning Hexagon Escape",
+          "topic": "Generative harp physics race",
+          "caption": "Pick Red or Cyan before the first hexagon breaks!",
+          "hashtags": [
+            "#reels",
+            "#satisfying",
+            "#generativeart",
+            "#musicloop",
+            "#harp"
+          ],
+          "bestTimeToPost": "19:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Red vs Cyan — who escapes the spinning hexagons first?",
+          "topic": "Satisfying ring escape duel",
+          "caption": "Every bounce plays the next note. Comment who you picked!",
+          "hashtags": [
+            "#satisfying",
+            "#physics",
+            "#asmr",
+            "#music",
+            "#fyp"
+          ],
+          "bestTimeToPost": "18:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "Red vs Cyan: 3-Ring Spinning Hexagon Escape",
+          "topic": "Satisfying musical physics race",
+          "caption": "Watch Red and Cyan race through 3 spinning hexagons!",
+          "hashtags": [
+            "#reels",
+            "#satisfying",
+            "#music",
+            "#physics",
+            "#relaxing"
+          ],
+          "bestTimeToPost": "17:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        }
+      }
+    },
+    {
+      "id": "2026-11-29-orbiting-rings-kalimba-escape",
+      "date": "2026-11-29",
+      "status": "uploaded",
+      "simulation": "orbiting-rings",
+      "trendTopic": "Lo-fi kalimba melodic marble escape & seamless 10s physics loops",
+      "trendSources": [
+        "youtube.com",
+        "tiktok.com"
+      ],
+      "seed": 5434,
+      "hookTitle": "Gold vs Mint vs Violet: Guess which ball wins & comment!",
+      "cta": "Guess which ball wins & comment below — Gold, Mint, or Violet?",
+      "config": {
+        "shape": "pentagon",
+        "ringCount": 6,
+        "gapsPerRing": 1,
+        "gapSize": 29,
+        "rotSpeed": 1.05,
+        "breakMode": "escape",
+        "ballCount": 1,
+        "multiplier": 1,
+        "ballRadius": 13,
+        "gravity": 700,
+        "restitution": 1.02,
+        "tailLength": 28,
+        "bounceWeb": false,
+        "scale": "lofi_chords",
+        "instrument": "kalimba",
+        "layering": true,
+        "palette": "sunset",
+        "particles": true,
+        "specialMode": "territory"
+      },
+      "render": {
+        "folder": "output/2026-11-29/orbiting-rings",
+        "durationSec": 10.15,
+        "winner": null,
+        "bounceCount": 100,
+        "renderedAt": "2026-11-29T10:49:29.173Z",
+        "files": {
+          "youtube_shorts": "output/2026-11-29/orbiting-rings/youtube_shorts.mp4",
+          "instagram_reels": "output/2026-11-29/orbiting-rings/instagram_reels.mp4",
+          "tiktok": "output/2026-11-29/orbiting-rings/tiktok.mp4",
+          "facebook_reels": "output/2026-11-29/orbiting-rings/facebook_reels.mp4"
+        }
+      },
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Gold vs Mint vs Violet: Kalimba Pentagon Escape! #shorts",
+          "topic": "Melodic kalimba marble escape race",
+          "caption": "Every bounce plays the next lo-fi kalimba chord! Guess which ball wins & comment below!",
+          "hashtags": [
+            "#shorts",
+            "#satisfying",
+            "#marblerace",
+            "#kalimba",
+            "#audioloop",
+            "#oddlysatisfying"
+          ],
+          "bestTimeToPost": "17:30 Europe/London",
+          "upload": {
+            "status": "uploaded",
+            "id": "z7sPna1yd1Y",
+            "url": "https://youtube.com/shorts/z7sPna1yd1Y",
+            "uploadedAt": "2026-11-30T11:45:53.347Z"
+          },
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "Lo-Fi Kalimba Pentagon Escape Race",
+          "topic": "Satisfying musical physics loop",
+          "caption": "Gold vs Mint vs Violet inside 3 spinning pentagons. Guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#satisfyingaudio",
+            "#kalimba",
+            "#generativeart",
+            "#lofi",
+            "#musicloop"
+          ],
+          "bestTimeToPost": "18:30 Europe/London",
+          "upload": {
+            "status": "uploaded",
+            "id": "18059492351807988",
+            "uploadedAt": "2026-11-30T11:46:30.300Z"
+          },
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Guess which ball wins this kalimba escape!",
+          "topic": "Melodic marble race physics loop",
+          "caption": "Gold, Mint, or Violet — every bounce triggers a lo-fi kalimba note. Comment your pick!",
+          "hashtags": [
+            "#satisfying",
+            "#marblerace",
+            "#kalimba",
+            "#asmr",
+            "#audioloop",
+            "#fyp"
+          ],
+          "bestTimeToPost": "11:00 Europe/London",
+          "upload": {
+            "status": "failed",
+            "error": "TikTok init failed: {\"data\":{},\"error\":{\"code\":\"access_token_invalid\",\"message\":\"The access token is invalid or not found in the request.\",\"log_id\":\"2026113011463146D21073075305653D3B\"}}",
+            "failedAt": "2026-11-30T11:46:31.272Z"
+          },
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "Gold vs Mint vs Violet: Kalimba Pentagon Escape",
+          "topic": "Relaxing melodic physics race",
+          "caption": "Watch Gold, Mint, and Violet bounce through 3 spinning pentagons playing a lo-fi kalimba loop. Guess who wins!",
+          "hashtags": [
+            "#reels",
+            "#satisfying",
+            "#kalimba",
+            "#musicloop",
+            "#relaxing"
+          ],
+          "bestTimeToPost": "12:00 Europe/London",
+          "upload": {
+            "status": "failed",
+            "error": "Facebook Reels init failed: {\"error\":{\"message\":\"Error validating access token: Session has expired on Saturday, 28-Nov-26 16:00:00 PST. The current time is Monday, 30-Nov-26 03:46:32 PST.\",\"type\":\"OAuthException\",\"code\":190,\"error_subcode\":463,\"fbtrace_id\":\"Aqt3-s8YjGTOGx4OWcbuaIo\"}}",
+            "failedAt": "2026-11-30T11:46:32.446Z"
+          },
+          "analytics": null
+        }
+      }
+    },
+    {
+      "id": "2026-11-29-tongue-drum-432hz-race",
+      "date": "2026-11-29",
+      "status": "rendered",
+      "simulation": "tongue-drum-field",
+      "trendTopic": "432Hz steel tongue drum & handpan Hirajoshi ASMR territory race",
+      "trendSources": [
+        "youtube.com"
+      ],
+      "seed": 6137,
+      "hookTitle": "Gold vs Cyan vs Coral: Guess which ball wins & comment!",
+      "cta": "Guess which ball wins & comment below — Gold, Cyan, or Coral?",
+      "config": {
+        "goalMode": "race",
+        "unlockCount": 6,
+        "gapSize": 44,
+        "nodeCount": 11,
+        "fieldRadius": 410,
+        "boundary": "hexagon",
+        "rotSpeed": -0.55,
+        "ballCount": 3,
+        "ballRadius": 15,
+        "gravity": 130,
+        "restitution": 0.96,
+        "tailLength": 22,
+        "scale": "hirajoshi",
+        "scaleOffset": 0,
+        "palette": 1,
+        "particles": true
+      },
+      "render": {
+        "folder": "output/2026-11-29/tongue-drum-field",
+        "durationSec": 8.68,
+        "winner": "CORAL",
+        "bounceCount": 137,
+        "renderedAt": "2026-11-29T10:50:08.871Z",
+        "files": {
+          "youtube_shorts": "output/2026-11-29/tongue-drum-field/youtube_shorts.mp4",
+          "instagram_reels": "output/2026-11-29/tongue-drum-field/instagram_reels.mp4",
+          "tiktok": "output/2026-11-29/tongue-drum-field/tiktok.mp4",
+          "facebook_reels": "output/2026-11-29/tongue-drum-field/facebook_reels.mp4"
+        }
+      },
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Gold vs Cyan vs Coral: Spinning Tongue Drum Race! #shorts",
+          "topic": "432Hz steel tongue drum ASMR territory race",
+          "caption": "Japanese Hirajoshi tones inside a spinning hexagonal steel tongue drum. Guess which ball wins & comment!",
+          "hashtags": [
+            "#shorts",
+            "#tonguedrum",
+            "#handpan",
+            "#432hz",
+            "#asmrsound",
+            "#satisfying"
+          ],
+          "bestTimeToPost": "18:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "Hexagon Steel Tongue Drum Territory Race",
+          "topic": "Meditative handpan & tongue drum loop",
+          "caption": "Scroll-stopping resonant steel tongue drum tones in a 3-way territory race. Which color wins?",
+          "hashtags": [
+            "#reels",
+            "#steeltonguedrum",
+            "#handpan",
+            "#soundhealing",
+            "#432hz",
+            "#satisfyingaudio"
+          ],
+          "bestTimeToPost": "19:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Guess which ball wins the steel tongue drum race!",
+          "topic": "ASMR steel tongue drum mindfulness race",
+          "caption": "Pick Gold, Cyan, or Coral before the 8th tongue locks in the Hirajoshi loop!",
+          "hashtags": [
+            "#tonguedrum",
+            "#handpan",
+            "#asmr",
+            "#soundhealing",
+            "#satisfying",
+            "#fyp"
+          ],
+          "bestTimeToPost": "19:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "Spinning Hexagon Steel Tongue Drum Race",
+          "topic": "Calming steel tongue drum physics",
+          "caption": "Gold, Cyan, and Coral claim resonant Hirajoshi notes inside a spinning hexagon drum. Guess who wins!",
+          "hashtags": [
+            "#reels",
+            "#tonguedrum",
+            "#relaxingmusic",
+            "#mindfulness",
+            "#satisfying"
+          ],
+          "bestTimeToPost": "17:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        }
+      }
+    },
+    {
+      "id": "2026-11-29-bamboo-rain-portal-escape",
+      "date": "2026-11-29",
+      "status": "rendered",
+      "simulation": "bamboo-rain",
+      "trendTopic": "Nature-immersed bamboo percussion & Okinawan Ryukyu ASMR portal escape",
+      "trendSources": [
+        "youtube.com"
+      ],
+      "seed": 7144,
+      "hookTitle": "Gold vs Cyan vs Coral: Guess which ball wins & comment!",
+      "cta": "Guess which ball wins & comment below — Gold, Cyan, or Coral?",
+      "config": {
+        "goalMode": "escape",
+        "targetLaps": 1,
+        "portalWidth": 210,
+        "cols": 6,
+        "rows": 5,
+        "barWidth": 66,
+        "swaySpeed": 1.25,
+        "ballCount": 3,
+        "ballRadius": 14,
+        "gravity": 880,
+        "restitution": 0.74,
+        "tailLength": 20,
+        "scale": "ryukyu",
+        "scaleOffset": 0,
+        "palette": 0,
+        "particles": true
+      },
+      "render": {
+        "folder": "output/2026-11-29/bamboo-rain",
+        "durationSec": 8.93,
+        "winner": "CYAN",
+        "bounceCount": 25,
+        "renderedAt": "2026-11-29T10:51:18.630Z",
+        "files": {
+          "youtube_shorts": "output/2026-11-29/bamboo-rain/youtube_shorts.mp4",
+          "instagram_reels": "output/2026-11-29/bamboo-rain/instagram_reels.mp4",
+          "tiktok": "output/2026-11-29/bamboo-rain/tiktok.mp4",
+          "facebook_reels": "output/2026-11-29/bamboo-rain/facebook_reels.mp4"
+        }
+      },
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Gold vs Cyan vs Coral: Bamboo Portal Escape! #shorts",
+          "topic": "Bamboo percussion ASMR escape race",
+          "caption": "Hollow wooden hits in the Okinawan Ryukyu scale — first ball through the moving portal wins! Comment your pick!",
+          "hashtags": [
+            "#shorts",
+            "#bamboo",
+            "#asmr",
+            "#marimba",
+            "#satisfying",
+            "#audioloop"
+          ],
+          "bestTimeToPost": "18:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "Moving Bamboo Portal Escape — Ryukyu ASMR",
+          "topic": "Organic bamboo woodblock percussion loop",
+          "caption": "Emerald bamboo rain with hollow percussive clacks. Guess which ball escapes the moving portal first!",
+          "hashtags": [
+            "#reels",
+            "#bamboo",
+            "#woodenasmr",
+            "#satisfyingaudio",
+            "#sounddesign",
+            "#relaxingmusic"
+          ],
+          "bestTimeToPost": "19:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Guess which ball escapes the bamboo portal first!",
+          "topic": "Wooden ASMR bamboo physics race",
+          "caption": "Gold, Cyan, or Coral — who hits the gliding escape portal first? Comment below!",
+          "hashtags": [
+            "#bamboo",
+            "#asmrsound",
+            "#satisfying",
+            "#marblerace",
+            "#oddlysatisfying",
+            "#fyp"
+          ],
+          "bestTimeToPost": "19:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "Bamboo Rain Moving Portal Escape Race",
+          "topic": "Relaxing bamboo percussion physics",
+          "caption": "Crisp bamboo percussion in a 3-ball portal escape race. Guess which color wins and comment!",
+          "hashtags": [
+            "#reels",
+            "#bamboo",
+            "#relaxingmusic",
+            "#satisfying",
+            "#asmr"
+          ],
+          "bestTimeToPost": "17:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        }
+      }
+    },
+    {
+      "id": "2026-11-30-orbiting-rings-glass-bell-escape",
+      "date": "2026-11-30",
+      "status": "rendered",
+      "simulation": "orbiting-rings",
+      "trendTopic": "Tension & release geometric ball-bounce glass bell loop",
+      "trendSources": [
+        "viralballs.com",
+        "balltok.app"
+      ],
+      "seed": 8104,
+      "hookTitle": "Gold vs Mint vs Violet: Guess which ball wins & comment!",
+      "cta": "Guess which ball wins & comment below — Gold, Mint, or Violet?",
+      "config": {
+        "shape": "square",
+        "ringCount": 4,
+        "gapsPerRing": 1,
+        "gapSize": 44,
+        "rotSpeed": 1.15,
+        "breakMode": "escape",
+        "ballCount": 3,
+        "multiplier": 1,
+        "ballRadius": 13,
+        "gravity": 720,
+        "restitution": 1.02,
+        "tailLength": 26,
+        "bounceWeb": false,
+        "scale": "harmonic_minor",
+        "instrument": "glass_bell",
+        "layering": true,
+        "palette": "cyberpunk",
+        "particles": true,
+        "specialMode": "territory"
+      },
+      "render": {
+        "folder": "output/2026-11-30/orbiting-rings",
+        "durationSec": 9.32,
+        "winner": null,
+        "bounceCount": 33,
+        "renderedAt": "2026-11-30T09:35:10.039Z",
+        "files": {
+          "youtube_shorts": "output/2026-11-30/orbiting-rings/youtube_shorts.mp4",
+          "instagram_reels": "output/2026-11-30/orbiting-rings/instagram_reels.mp4",
+          "tiktok": "output/2026-11-30/orbiting-rings/tiktok.mp4",
+          "facebook_reels": "output/2026-11-30/orbiting-rings/facebook_reels.mp4"
+        }
+      },
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Gold vs Mint vs Violet: Glass Bell Square Escape! #shorts",
+          "topic": "Tension-and-release physics audio loop",
+          "caption": "Every bounce chimes a harmonic minor glass bell note inside 4 spinning squares. Guess which ball wins & comment!",
+          "hashtags": [
+            "#shorts",
+            "#satisfying",
+            "#physics",
+            "#audioloop",
+            "#marblerace",
+            "#oddlysatisfying"
+          ],
+          "bestTimeToPost": "16:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "Spinning Square Glass Bell Escape Race",
+          "topic": "Satisfying geometric sound design loop",
+          "caption": "Gold, Mint, or Violet — watch them shatter 4 rotating squares to harmonic glass bells. Guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#satisfyingaudio",
+            "#sounddesign",
+            "#generativeart",
+            "#satisfyingloops",
+            "#musicloop"
+          ],
+          "bestTimeToPost": "18:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Guess which ball wins this glass bell escape!",
+          "topic": "Satisfying ball bounce audio loop",
+          "caption": "Pick Gold, Mint, or Violet before the final square shatters! Guess which ball wins & comment!",
+          "hashtags": [
+            "#satisfying",
+            "#marblerace",
+            "#asmr",
+            "#satisfyingloops",
+            "#physics",
+            "#fyp"
+          ],
+          "bestTimeToPost": "12:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "Gold vs Mint vs Violet: Spinning Square Escape",
+          "topic": "Musical physics bounce loop",
+          "caption": "Crisp glass bell notes on every bounce through 4 spinning squares. Guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#satisfying",
+            "#musicloop",
+            "#physics",
+            "#relaxing"
+          ],
+          "bestTimeToPost": "18:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        }
+      }
+    },
+    {
+      "id": "2026-11-30-tongue-drum-minor-escape",
+      "date": "2026-11-30",
+      "status": "uploaded",
+      "simulation": "tongue-drum-field",
+      "trendTopic": "Nostalgic pentatonic minor steel tongue drum ASMR escape loop",
+      "trendSources": [
+        "hluru.net",
+        "youtube.com"
+      ],
+      "seed": 8384,
+      "hookTitle": "Gold vs Cyan vs Coral: Guess which ball wins & comment!",
+      "cta": "Guess which ball wins & comment below — Gold, Cyan, or Coral?",
+      "config": {
+        "goalMode": "escape",
+        "unlockCount": 3,
+        "gapSize": 70,
+        "nodeCount": 11,
+        "fieldRadius": 420,
+        "boundary": "circle",
+        "rotSpeed": 0.65,
+        "ballCount": 3,
+        "ballRadius": 15,
+        "gravity": 160,
+        "restitution": 0.98,
+        "tailLength": 22,
+        "scale": "pentatonic_minor",
+        "scaleOffset": 0,
+        "palette": 0,
+        "particles": true
+      },
+      "render": {
+        "folder": "output/2026-11-30/tongue-drum-field",
+        "durationSec": 9.07,
+        "winner": "CORAL",
+        "bounceCount": 33,
+        "renderedAt": "2026-11-30T09:35:27.750Z",
+        "files": {
+          "youtube_shorts": "output/2026-11-30/tongue-drum-field/youtube_shorts.mp4",
+          "instagram_reels": "output/2026-11-30/tongue-drum-field/instagram_reels.mp4",
+          "tiktok": "output/2026-11-30/tongue-drum-field/tiktok.mp4",
+          "facebook_reels": "output/2026-11-30/tongue-drum-field/facebook_reels.mp4"
+        }
+      },
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Gold vs Cyan vs Coral: Steel Tongue Drum Escape! #shorts",
+          "topic": "Nostalgic steel tongue drum ASMR loop",
+          "caption": "Emotive minor steel drum resonance — charge 3 tongues to open the spinning exit gate. Guess which ball wins & comment!",
+          "hashtags": [
+            "#shorts",
+            "#steeltonguedrum",
+            "#handpan",
+            "#asmr",
+            "#soundhealing",
+            "#satisfying"
+          ],
+          "bestTimeToPost": "17:30 Europe/London",
+          "upload": {
+            "status": "uploaded",
+            "id": "6DhQSmT4lA8",
+            "url": "https://youtube.com/shorts/6DhQSmT4lA8",
+            "uploadedAt": "2026-12-01T11:30:53.646Z"
+          },
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "Midnight Minor Steel Tongue Drum Escape",
+          "topic": "Zero-effort relaxation handpan ASMR loop",
+          "caption": "Turn your volume up for warm steel tongue drum tones. Charge 3 tongues to unlock the gate — guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#steeltonguedrum",
+            "#handpan",
+            "#satisfyingaudio",
+            "#soundhealing",
+            "#meditationmusic"
+          ],
+          "bestTimeToPost": "19:00 Europe/London",
+          "upload": {
+            "status": "uploaded",
+            "id": "18137544898681126",
+            "uploadedAt": "2026-12-01T11:31:34.886Z"
+          },
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Guess which ball escapes the steel tongue drum first!",
+          "topic": "Calming steel tongue drum ASMR race",
+          "caption": "Gold, Cyan, or Coral — 3 resonant hits unlock the spinning rim. Guess which ball wins & comment!",
+          "hashtags": [
+            "#steeltonguedrum",
+            "#handpan",
+            "#asmrsounds",
+            "#satisfyingvideo",
+            "#soundhealing",
+            "#fyp"
+          ],
+          "bestTimeToPost": "18:00 Europe/London",
+          "upload": {
+            "status": "failed",
+            "error": "TikTok init failed: {\"data\":{},\"error\":{\"code\":\"access_token_invalid\",\"message\":\"The access token is invalid or not found in the request.\",\"log_id\":\"202612011131363F435ED6024F4A30878B\"}}",
+            "failedAt": "2026-12-01T11:31:36.711Z"
+          },
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "Calming Steel Tongue Drum Gate Escape",
+          "topic": "Relaxing steel tongue drum physics loop",
+          "caption": "Soft pentatonic minor tones inside a rotating steel drum. Guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#tonguedrum",
+            "#relaxingmusic",
+            "#satisfying",
+            "#meditationmusic"
+          ],
+          "bestTimeToPost": "12:30 Europe/London",
+          "upload": {
+            "status": "uploaded",
+            "id": "1154668373959403",
+            "state": "DRAFT",
+            "uploadedAt": "2026-12-01T11:32:34.760Z"
+          },
+          "analytics": null
+        }
+      }
+    },
+    {
+      "id": "2026-11-30-bamboo-rain-hirajoshi-race",
+      "date": "2026-11-30",
+      "status": "rendered",
+      "simulation": "bamboo-rain",
+      "trendTopic": "Organic bamboo marimba Hirajoshi wooden ASMR sprint race",
+      "trendSources": [
+        "youtube.com"
+      ],
+      "seed": 8509,
+      "hookTitle": "Gold vs Cyan vs Coral: Guess which ball wins & comment!",
+      "cta": "Guess which ball wins & comment below — Gold, Cyan, or Coral?",
+      "config": {
+        "goalMode": "race",
+        "targetLaps": 2,
+        "portalWidth": 130,
+        "cols": 6,
+        "rows": 5,
+        "barWidth": 64,
+        "swaySpeed": 1.3,
+        "ballCount": 3,
+        "ballRadius": 14,
+        "gravity": 980,
+        "restitution": 0.74,
+        "tailLength": 22,
+        "scale": "hirajoshi",
+        "scaleOffset": 0,
+        "palette": 1,
+        "particles": true
+      },
+      "render": {
+        "folder": "output/2026-11-30/bamboo-rain",
+        "durationSec": 10.13,
+        "winner": "CYAN",
+        "bounceCount": 51,
+        "renderedAt": "2026-11-30T09:34:51.929Z",
+        "files": {
+          "youtube_shorts": "output/2026-11-30/bamboo-rain/youtube_shorts.mp4",
+          "instagram_reels": "output/2026-11-30/bamboo-rain/instagram_reels.mp4",
+          "tiktok": "output/2026-11-30/bamboo-rain/tiktok.mp4",
+          "facebook_reels": "output/2026-11-30/bamboo-rain/facebook_reels.mp4"
+        }
+      },
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Gold vs Cyan vs Coral: Hirajoshi Bamboo Sprint! #shorts",
+          "topic": "Bamboo marimba wooden ASMR race",
+          "caption": "Hollow wooden hits in the Japanese Hirajoshi scale — first to 2 laps through the swaying bamboo wins! Guess which ball wins & comment!",
+          "hashtags": [
+            "#shorts",
+            "#bamboomusic",
+            "#marimbaasmr",
+            "#satisfyingloops",
+            "#asmr",
+            "#spamusic"
+          ],
+          "bestTimeToPost": "18:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "Sunset Bamboo Forest 2-Lap ASMR Race",
+          "topic": "Organic bamboo percussion audio loop",
+          "caption": "Warm hollow bamboo transients in a 2-lap drop race. Guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#bamboomusic",
+            "#marimbaasmr",
+            "#organicpercussion",
+            "#satisfyingloops",
+            "#meditationloop"
+          ],
+          "bestTimeToPost": "19:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Guess which ball wins this bamboo ASMR race!",
+          "topic": "Hollow bamboo percussion physics loop",
+          "caption": "Gold, Cyan, or Coral — 2 laps through swaying bamboo bars. Guess which ball wins & comment!",
+          "hashtags": [
+            "#bamboomusic",
+            "#marimbaasmr",
+            "#satisfyingloops",
+            "#organicpercussion",
+            "#asmr",
+            "#fyp"
+          ],
+          "bestTimeToPost": "19:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "Sunset Bamboo Marimba 2-Lap Race",
+          "topic": "Relaxing wooden ASMR percussion race",
+          "caption": "Soothing Japanese Hirajoshi bamboo tones in a fast 2-lap race. Guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#bamboomusic",
+            "#spamusic",
+            "#satisfying",
+            "#asmr"
+          ],
+          "bestTimeToPost": "18:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        }
+      }
+    },
+    {
+      "id": "2026-12-01-orbiting-rings-rhodes-octagon-escape",
+      "date": "2026-12-01",
+      "status": "rendered",
+      "simulation": "orbiting-rings",
+      "trendTopic": "Tape-warmed lo-fi Rhodes synthwave octagon arpeggio escape loop",
+      "trendSources": [
+        "youtube.com"
+      ],
+      "seed": 9104,
+      "hookTitle": "Gold vs Mint vs Violet: Guess which ball wins & comment!",
+      "cta": "Guess which ball wins & comment below — Gold, Mint, or Violet?",
+      "config": {
+        "shape": "octagon",
+        "ringCount": 4,
+        "gapsPerRing": 1,
+        "gapSize": 40,
+        "rotSpeed": 1.15,
+        "breakMode": "escape",
+        "ballCount": 3,
+        "multiplier": 1,
+        "ballRadius": 13,
+        "gravity": 700,
+        "restitution": 1.02,
+        "tailLength": 30,
+        "bounceWeb": false,
+        "scale": "cyberpunk_synthwave",
+        "instrument": "rhodes",
+        "layering": true,
+        "palette": "sunset",
+        "particles": true,
+        "specialMode": "territory"
+      },
+      "render": {
+        "folder": "output/2026-12-01/orbiting-rings",
+        "durationSec": 9.32,
+        "winner": null,
+        "bounceCount": 26,
+        "renderedAt": "2026-12-01T09:29:54.491Z",
+        "files": {
+          "youtube_shorts": "output/2026-12-01/orbiting-rings/youtube_shorts.mp4",
+          "instagram_reels": "output/2026-12-01/orbiting-rings/instagram_reels.mp4",
+          "tiktok": "output/2026-12-01/orbiting-rings/tiktok.mp4",
+          "facebook_reels": "output/2026-12-01/orbiting-rings/facebook_reels.mp4"
+        }
+      },
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Gold vs Mint vs Violet: Rhodes Octagon Escape! #shorts",
+          "topic": "Warm Rhodes synthwave physics escape loop",
+          "caption": "Every bounce triggers a warm lo-fi Rhodes synthwave note inside 4 spinning octagons. Guess which ball wins & comment!",
+          "hashtags": [
+            "#shorts",
+            "#satisfying",
+            "#sounddesign",
+            "#synthwave",
+            "#audioloop",
+            "#marblerace"
+          ],
+          "bestTimeToPost": "17:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "Warm Rhodes Octagon Escape Loop",
+          "topic": "Nostalgic Rhodes arpeggio physics race",
+          "caption": "Sunset Rhodes tones and 4 rotating octagons — Gold, Mint, or Violet. Guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#satisfyingaudio",
+            "#sounddesign",
+            "#ambientvibes",
+            "#lofi",
+            "#generativeart"
+          ],
+          "bestTimeToPost": "18:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Guess which ball wins this Rhodes octagon escape!",
+          "topic": "Hypnotic lo-fi synthwave ball race",
+          "caption": "Pick Gold, Mint, or Violet before the final octagon breaks! Guess which ball wins & comment!",
+          "hashtags": [
+            "#satisfying",
+            "#sounddesign",
+            "#marblerace",
+            "#lofi",
+            "#satisfyingounds",
+            "#fyp"
+          ],
+          "bestTimeToPost": "19:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "Gold vs Mint vs Violet: Rhodes Octagon Escape",
+          "topic": "Soothing Rhodes electric piano physics loop",
+          "caption": "Warm electric piano notes on every bounce through 4 spinning octagons. Guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#satisfying",
+            "#musicloop",
+            "#relaxingmusic",
+            "#sounddesign"
+          ],
+          "bestTimeToPost": "18:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        }
+      }
+    },
+    {
+      "id": "2026-12-01-tongue-drum-ryukyu-hexagon-race",
+      "date": "2026-12-01",
+      "status": "rendered",
+      "simulation": "tongue-drum-field",
+      "trendTopic": "432Hz sonic bathing & Okinawan Ryukyu steel tongue drum ASMR territory race",
+      "trendSources": [
+        "hluru.net",
+        "youtube.com"
+      ],
+      "seed": 9294,
+      "hookTitle": "Gold vs Cyan vs Coral: Guess which ball wins & comment!",
+      "cta": "Guess which ball wins & comment below — Gold, Cyan, or Coral?",
+      "config": {
+        "goalMode": "race",
+        "unlockCount": 6,
+        "gapSize": 56,
+        "nodeCount": 11,
+        "fieldRadius": 420,
+        "boundary": "hexagon",
+        "rotSpeed": 0.6,
+        "ballCount": 3,
+        "ballRadius": 15,
+        "gravity": 160,
+        "restitution": 0.98,
+        "tailLength": 22,
+        "scale": "ryukyu",
+        "scaleOffset": 0,
+        "palette": 1,
+        "particles": true
+      },
+      "render": {
+        "folder": "output/2026-12-01/tongue-drum-field",
+        "durationSec": 8.68,
+        "winner": "CYAN",
+        "bounceCount": 77,
+        "renderedAt": "2026-12-01T09:34:23.857Z",
+        "files": {
+          "youtube_shorts": "output/2026-12-01/tongue-drum-field/youtube_shorts.mp4",
+          "instagram_reels": "output/2026-12-01/tongue-drum-field/instagram_reels.mp4",
+          "tiktok": "output/2026-12-01/tongue-drum-field/tiktok.mp4",
+          "facebook_reels": "output/2026-12-01/tongue-drum-field/facebook_reels.mp4"
+        }
+      },
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Gold vs Cyan vs Coral: Ryukyu Steel Tongue Drum Race! #shorts",
+          "topic": "Sonic bathing steel tongue drum ASMR race",
+          "caption": "Mental reset in Okinawan Ryukyu tuning — claim the most steel tongues inside a spinning hexagon. Guess which ball wins & comment!",
+          "hashtags": [
+            "#shorts",
+            "#steeltonguedrum",
+            "#handpan",
+            "#asmrsounds",
+            "#soundhealing",
+            "#satisfying"
+          ],
+          "bestTimeToPost": "18:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "POV: Mental Reset Steel Tongue Drum Race",
+          "topic": "Calming Ryukyu handpan & tongue drum loop",
+          "caption": "Listen with headphones for warm sunset steel drum resonance. 3-ball hexagon territory race — guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#tonguedrum",
+            "#handpanmusic",
+            "#soundhealing",
+            "#auditoryasmr",
+            "#calmingmusic"
+          ],
+          "bestTimeToPost": "19:00 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Guess which ball wins this Ryukyu tongue drum race!",
+          "topic": "432Hz steel tongue drum ASMR reset race",
+          "caption": "Gold, Cyan, or Coral — 8 resonant strikes lock in the hexagon territory winner! Guess which ball wins & comment!",
+          "hashtags": [
+            "#tonguedrum",
+            "#steeltonguedrum",
+            "#braintingles",
+            "#soundhealing",
+            "#asmrsounds",
+            "#fyp"
+          ],
+          "bestTimeToPost": "19:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "Sunset Hexagon Steel Tongue Drum Territory Race",
+          "topic": "Relaxing steel tongue drum physics ASMR",
+          "caption": "Soothing Ryukyu steel drum notes inside a rotating hexagon. Guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#tonguedrum",
+            "#meditationmusic",
+            "#relaxation",
+            "#satisfying"
+          ],
+          "bestTimeToPost": "12:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        }
+      }
+    },
+    {
+      "id": "2026-12-01-bamboo-rain-lydian-escape",
+      "date": "2026-12-01",
+      "status": "rendered",
+      "simulation": "bamboo-rain",
+      "trendTopic": "Seamless bamboo marimba Lydian ASMR marble-drop portal escape",
+      "trendSources": [
+        "youtube.com"
+      ],
+      "seed": 9335,
+      "hookTitle": "Gold vs Cyan vs Coral: Guess which ball wins & comment!",
+      "cta": "Guess which ball wins & comment below — Gold, Cyan, or Coral?",
+      "config": {
+        "goalMode": "escape",
+        "targetLaps": 1,
+        "portalWidth": 220,
+        "cols": 5,
+        "rows": 4,
+        "barWidth": 62,
+        "swaySpeed": 1.25,
+        "ballCount": 3,
+        "ballRadius": 14,
+        "gravity": 1120,
+        "restitution": 0.76,
+        "tailLength": 22,
+        "scale": "lydian",
+        "scaleOffset": 0,
+        "palette": 2,
+        "particles": true
+      },
+      "render": {
+        "folder": "output/2026-12-01/bamboo-rain",
+        "durationSec": 8.93,
+        "winner": "CORAL",
+        "bounceCount": 25,
+        "renderedAt": "2026-12-01T09:34:40.813Z",
+        "files": {
+          "youtube_shorts": "output/2026-12-01/bamboo-rain/youtube_shorts.mp4",
+          "instagram_reels": "output/2026-12-01/bamboo-rain/instagram_reels.mp4",
+          "tiktok": "output/2026-12-01/bamboo-rain/tiktok.mp4",
+          "facebook_reels": "output/2026-12-01/bamboo-rain/facebook_reels.mp4"
+        }
+      },
+      "platforms": {
+        "youtube_shorts": {
+          "title": "Gold vs Cyan vs Coral: Lydian Bamboo Portal Escape! #shorts",
+          "topic": "Bamboo marimba ASMR marble-drop race",
+          "caption": "Crisp hollow bamboo hits in Lydian Dream tuning — first ball through the moving escape portal wins! Guess which ball wins & comment!",
+          "hashtags": [
+            "#shorts",
+            "#bamboomusic",
+            "#marimba",
+            "#asmr",
+            "#marblerace",
+            "#satisfying"
+          ],
+          "bestTimeToPost": "18:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "instagram_reels": {
+          "title": "Emerald Bamboo Forest Lydian Portal Escape",
+          "topic": "Organic bamboo woodblock percussion loop",
+          "caption": "Earthy bamboo transients in a fast-paced portal drop race. Guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#bamboo",
+            "#marimbaasmr",
+            "#woodenasmr",
+            "#satisfyingsounds",
+            "#musicloop"
+          ],
+          "bestTimeToPost": "19:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "tiktok": {
+          "title": "Guess which ball escapes the bamboo portal first!",
+          "topic": "Bamboo xylophone marble run ASMR race",
+          "caption": "Gold, Cyan, or Coral — who hits the gliding bamboo escape portal first? Guess which ball wins & comment!",
+          "hashtags": [
+            "#marblerace",
+            "#bamboo",
+            "#asmrsounds",
+            "#oddlysatisfying",
+            "#satisfyingsounds",
+            "#fyp"
+          ],
+          "bestTimeToPost": "12:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        },
+        "facebook_reels": {
+          "title": "Bamboo Forest Lydian Moving Portal Escape",
+          "topic": "Relaxing wooden bamboo percussion race",
+          "caption": "Dreamy Lydian bamboo tones in a 3-ball portal escape race. Guess which ball wins & comment!",
+          "hashtags": [
+            "#reels",
+            "#bamboo",
+            "#relaxingmusic",
+            "#asmr",
+            "#satisfying"
+          ],
+          "bestTimeToPost": "17:30 Europe/London",
+          "upload": null,
+          "analytics": null
+        }
+      }
+    }
+  ]
+}

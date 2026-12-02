@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bamboo Rain — Resonance Loops</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #09110d; color: #edf5ed; font: 13px system-ui, -apple-system, sans-serif; overflow-x: hidden; }
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+    .stage-area { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(ellipse at 45% 45%, #1b2d22, #09110d 72%); min-width: 0; }
+    .phone-frame { position: relative; height: min(92vh, 920px); aspect-ratio: 9/16; border: 1px solid #3b5746; border-radius: 22px; overflow: hidden; box-shadow: 0 24px 90px #000a; cursor: pointer; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .audio-hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); background: rgba(10, 18, 14, 0.84); border: 1px solid #486b55; color: #d7ebd9; padding: 7px 14px; border-radius: 999px; font-size: 12px; pointer-events: none; opacity: 0; transition: opacity 0.25s; white-space: nowrap; }
+    .audio-hint.visible { opacity: 1; }
+    .sidebar { width: 350px; flex-shrink: 0; background: #101b14; border-left: 1px solid #26392c; padding: 16px; overflow-y: auto; max-height: 100vh; display: flex; flex-direction: column; gap: 14px; }
+    .brand { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #26392c; padding-bottom: 10px; }
+    .brand h1 { margin: 0; font-size: 17px; color: #b8f2a1; }
+    .brand span { font-size: 11px; color: #839b89; }
+    .group { background: #15231a; border: 1px solid #273a2d; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .group-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #90aa97; font-weight: 700; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    button, select, input[type="text"] { width: 100%; padding: 8px 10px; border: 1px solid #35503e; border-radius: 8px; background: #1c2d22; color: #f1f6f1; font: inherit; }
+    button { cursor: pointer; font-weight: 600; transition: filter 0.15s; }
+    button:hover { filter: brightness(1.12); }
+    button.primary { background: #4d7c38; border-color: #82b867; }
+    button.record { background: #242136; border-color: #6d4aff; color: #e9ddff; }
+    button.recording { background: #6b1d2f; border-color: #ff4d6d; color: #ffe3e8; }
+    .back-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #b8f2a1; text-decoration: none; margin-bottom: 4px; }
+    .back-link:hover { text-decoration: underline; }
+    .control { display: flex; flex-direction: column; gap: 5px; }
+    .control-head { display: flex; justify-content: space-between; font-size: 12px; color: #cfe0d2; }
+    .control-val { color: #b8f2a1; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: #8fd977; cursor: pointer; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #cfe0d2; }
+    .toggle-row input { accent-color: #8fd977; width: 16px; height: 16px; cursor: pointer; }
+    .cta-box { font-size: 12px; color: #b5cbb8; background: #101b14; border: 1px solid #26392c; border-radius: 8px; padding: 8px 10px; line-height: 1.4; }
+    .sidebar-toggle { display: none; position: fixed; right: 12px; top: 12px; z-index: 20; width: auto; padding: 8px 12px; background: #15231a; border: 1px solid #486b55; }
+    @media (max-width: 900px) {
+      .sidebar-toggle { display: block; }
+      .sidebar { position: fixed; right: 0; top: 0; bottom: 0; z-index: 15; transform: translateX(100%); transition: transform 0.2s; }
+      .sidebar.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <button class="sidebar-toggle" id="sidebarToggle">Controls</button>
+  <div class="app-shell">
+    <main class="stage-area">
+      <div class="phone-frame" id="canvasWrapper" title="Click to Play / Pause &amp; Unlock Audio">
+        <canvas id="simCanvas" width="1080" height="1920"></canvas>
+        <div class="audio-hint visible" id="audioHint">Click anywhere or press Play to start audio</div>
+      </div>
+    </main>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div>
+          <a class="back-link" href="../../index.html">&larr; All Simulations</a>
+          <h1>Bamboo Rain</h1>
+        </div>
+        <span>@resonanceloops</span>
+      </div>
+
+      <section class="group">
+        <div class="group-title">Playback &amp; Recording</div>
+        <div class="btn-row">
+          <button id="play" class="primary">Play</button>
+          <button id="resetBtn">Reset</button>
+          <button id="randomSeedBtn">Randomize</button>
+        </div>
+        <button id="recordBtn" class="record">Record &amp; Download WebM</button>
+        <div class="control">
+          <div class="control-head"><span>Hook Title</span></div>
+          <input type="text" id="hookTitleInput" placeholder="Gold vs Cyan: Who survives the moving bamboo forest first?" />
+        </div>
+        <div class="toggle-row">
+          <label for="showHookToggle">Burn Hook Text into Canvas</label>
+          <input type="checkbox" id="showHookToggle" checked />
+        </div>
+        <div class="cta-box"><strong>Comment CTA:</strong> <span id="ctaText"></span></div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Race &amp; Escape Levers</div>
+        <div class="control">
+          <div class="control-head"><span>Goal Mode</span></div>
+          <select id="goalModeSelect">
+            <option value="race">Multi-Lap Forest Race</option>
+            <option value="escape">Moving Escape Portal</option>
+            <option value="endless">Endless Zen</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Target Laps</span><span class="control-val" id="targetLapsVal">1</span></div>
+          <input type="range" id="targetLaps" min="1" max="5" step="1" value="1" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Escape Portal Width</span><span class="control-val" id="portalWidthVal">130px</span></div>
+          <input type="range" id="portalWidth" min="70" max="220" step="10" value="130" />
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Bamboo Grid Levers</div>
+        <div class="control">
+          <div class="control-head"><span>Columns</span><span class="control-val" id="colsVal">7</span></div>
+          <input type="range" id="cols" min="4" max="10" step="1" value="7" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Rows</span><span class="control-val" id="rowsVal">7</span></div>
+          <input type="range" id="rows" min="4" max="9" step="1" value="7" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Bamboo Bar Width</span><span class="control-val" id="barWidthVal">72px</span></div>
+          <input type="range" id="barWidth" min="36" max="110" step="2" value="72" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Horizontal Motion Speed</span><span class="control-val" id="swaySpeedVal">1.10x</span></div>
+          <input type="range" id="swaySpeed" min="0" max="2.5" step="0.05" value="1.1" />
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Ball &amp; Physics Levers</div>
+        <div class="control">
+          <div class="control-head"><span>Ball Count</span><span class="control-val" id="ballCountVal">2</span></div>
+          <input type="range" id="ballCount" min="1" max="8" step="1" value="2" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Ball Radius</span><span class="control-val" id="ballRadiusVal">15px</span></div>
+          <input type="range" id="ballRadius" min="8" max="24" step="1" value="15" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Gravity</span><span class="control-val" id="gravityVal">780 px/s²</span></div>
+          <input type="range" id="gravity" min="240" max="1300" step="20" value="780" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Bounciness (Restitution)</span><span class="control-val" id="restitutionVal">0.72</span></div>
+          <input type="range" id="restitution" min="0.45" max="0.98" step="0.01" value="0.72" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Motion Tail Length</span><span class="control-val" id="tailLengthVal">20 frames</span></div>
+          <input type="range" id="tailLength" min="0" max="45" step="1" value="20" />
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Audio &amp; Visual Polish</div>
+        <div class="control">
+          <div class="control-head"><span>Scale Preset</span></div>
+          <select id="scaleSelect">
+            <option value="pentatonic_major">Pentatonic Major</option>
+            <option value="pentatonic_minor">Pentatonic Minor</option>
+            <option value="hirajoshi">Hirajoshi (Japanese)</option>
+            <option value="ryukyu">Ryukyu (Okinawan)</option>
+            <option value="lydian">Lydian Dream</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Color Palette</span></div>
+          <select id="paletteSelect">
+            <option value="0">Emerald Teal</option>
+            <option value="1">Warm Sunset</option>
+            <option value="2">Bamboo Forest</option>
+          </select>
+        </div>
+        <div class="toggle-row">
+          <label for="particlesToggle">Impact Particle Burst</label>
+          <input type="checkbox" id="particlesToggle" checked />
+        </div>
+      </section>
+    </aside>
+  </div>
+  <script>
+    window.SIMULATION_KIND = 'bamboo-grid';
+    window.SIMULATION_DEFAULT_SETUP = {
+      seed: 2042,
+      title: 'Guess which ball wins the bamboo race & comment!',
+      cta: 'Did your color win the bamboo forest race? Comment below!',
+      config: {
+        goalMode: 'race',
+        targetLaps: 1,
+        portalWidth: 130,
+        cols: 6,
+        rows: 6,
+        barWidth: 70,
+        swaySpeed: 1.15,
+        ballCount: 3,
+        ballRadius: 14,
+        gravity: 960,
+        restitution: 0.72,
+        tailLength: 20,
+        scale: 'pentatonic_major',
+        scaleOffset: 0,
+        palette: 2,
+        particles: true
+      }
+    };
+  </script>
+  <script src="../shared/simulation-runtime.js"></script>
+  <script src="../shared/controls-collapse.js"></script>
+</body>
+</html>

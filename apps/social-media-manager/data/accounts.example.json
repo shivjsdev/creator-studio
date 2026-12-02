@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "activeAccountId": "resonance-loops",
+  "accounts": [
+    {
+      "id": "resonance-loops",
+      "name": "Resonance Loops",
+      "handle": "@resonanceloops",
+      "description": "Primary procedural audiovisual physics channel",
+      "credentials": {
+        "youtube": {
+          "clientId": "",
+          "clientSecret": "",
+          "refreshToken": ""
+        },
+        "instagram": {
+          "userId": "",
+          "accessToken": ""
+        },
+        "facebook": {
+          "pageId": "",
+          "pageAccessToken": ""
+        },
+        "tiktok": {
+          "clientKey": "",
+          "clientSecret": "",
+          "accessToken": ""
+        }
+      },
+      "platforms": {
+        "youtube_shorts": true,
+        "instagram_reels": true,
+        "facebook_reels": true,
+        "tiktok": false
+      }
+    }
+  ]
+}

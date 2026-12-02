@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-01T20:55:45.628Z",
+  "simulations": {
+    "bamboo-rain": false,
+    "chakra-mandala-3d": false,
+    "corner-reflector": true,
+    "math-patterns-3d": true,
+    "orbiting-rings": true,
+    "tongue-drum-field": false
+  },
+  "platforms": {
+    "youtube_shorts": true,
+    "instagram_reels": true,
+    "tiktok": false,
+    "facebook_reels": true
+  }
+}

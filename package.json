@@ -1,0 +1,31 @@
+{
+  "name": "resonance-loops-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "npm@11.9.0",
+  "description": "Monorepo for Resonance Loops (public simulation showcase) and Social Media Manager (local studio & multi-account publisher).",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=resonance-loops",
+    "dev:manager": "turbo run dev --filter=social-media-manager",
+    "build": "turbo run build",
+    "build:web": "turbo run build --filter=resonance-loops",
+    "build:manager": "turbo run build --filter=social-media-manager",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "status": "npm --workspace=social-media-manager run status",
+    "record": "npm --workspace=social-media-manager run record",
+    "generate:all": "npm --workspace=social-media-manager run generate:all",
+    "generate:daily": "npm --workspace=social-media-manager run generate:daily",
+    "upload:latest": "npm --workspace=social-media-manager run upload:latest",
+    "upload:scheduled": "npm --workspace=social-media-manager run upload:scheduled",
+    "publish:due": "npm --workspace=social-media-manager run publish:due"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "social-media-manager",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 4173",
+    "build": "next build",
+    "start": "next start -p 4173",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "status": "node scripts/status.mjs",
+    "status:write": "node scripts/status.mjs --write",
+    "record": "node scripts/record.mjs",
+    "generate:all": "node scripts/generate-all.mjs",
+    "generate:daily": "node scripts/daily-generator.mjs",
+    "generate:tongue-drum": "node scripts/daily-generator.mjs --simulation tongue-drum-field",
+    "generate:bamboo-rain": "node scripts/daily-generator.mjs --simulation bamboo-rain",
+    "generate:math-patterns": "node scripts/daily-generator.mjs --simulation math-patterns-3d",
+    "generate:chakra-mandala": "node scripts/daily-generator.mjs --simulation chakra-mandala-3d",
+    "generate:corner-reflector": "node scripts/daily-generator.mjs --simulation corner-reflector",
+    "verify:presets": "node scripts/verify-presets.mjs",
+    "verify:tongue-drum": "node scripts/verify-presets.mjs --simulation tongue-drum-field",
+    "verify:bamboo-rain": "node scripts/verify-presets.mjs --simulation bamboo-rain",
+    "verify:math-patterns": "node scripts/verify-presets.mjs --simulation math-patterns-3d",
+    "verify:chakra-mandala": "node scripts/verify-presets.mjs --simulation chakra-mandala-3d",
+    "verify:corner-reflector": "node scripts/verify-presets.mjs --simulation corner-reflector",
+    "fetch:analytics": "node scripts/fetch-analytics.mjs",
+    "log:performance": "node scripts/log-performance.mjs",
+    "auth:youtube": "node scripts/youtube-auth.mjs",
+    "auth:tiktok": "node scripts/tiktok-auth.mjs",
+    "upload:latest": "node scripts/upload.mjs",
+    "upload:scheduled": "node scripts/upload-scheduled.mjs",
+    "publish:due": "node scripts/publish-due.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "googleapis": "^144.0.0",
+    "next": "^15.3.0",
+    "playwright": "^1.52.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.8.0"
+  }
+}

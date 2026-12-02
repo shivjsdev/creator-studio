@@ -1,0 +1,14 @@
+node_modules/
+.turbo/
+.next/
+out/
+dist/
+output/
+*.webm
+.env
+.env.local
+.DS_Store
+.omx/
+apps/social-media-manager/data/accounts.json
+apps/social-media-manager/output/
+apps/social-media-manager/.env

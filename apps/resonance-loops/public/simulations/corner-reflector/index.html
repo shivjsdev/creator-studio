@@ -1,0 +1,1788 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Corner Reflector — Resonance Loops</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #06080f;
+      color: #edf4ff;
+      font: 13px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+    .stage-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(ellipse at 45% 45%, #12182b, #06080f 74%);
+      min-width: 0;
+    }
+    .phone-frame {
+      position: relative;
+      height: min(92vh, 920px);
+      aspect-ratio: 9 / 16;
+      border: 1px solid #2b3854;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 90px #000c, 0 0 48px rgba(56, 189, 248, 0.1);
+      cursor: pointer;
+      user-select: none;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .audio-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      background: rgba(8, 12, 22, 0.88);
+      border: 1px solid #3c5077;
+      color: #dce9ff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+      white-space: nowrap;
+    }
+    .audio-hint.visible { opacity: 1; }
+    .sidebar {
+      width: 356px;
+      flex-shrink: 0;
+      background: #0d1220;
+      border-left: 1px solid #202b42;
+      padding: 16px;
+      overflow-y: auto;
+      max-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid #202b42;
+      padding-bottom: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      background: linear-gradient(90deg, #ff5f87, #ffbe3b, #45ff9a, #38d9ff, #c07aff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .brand span { font-size: 11px; color: #7e94ab; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #6ee7ff;
+      text-decoration: none;
+      margin-bottom: 4px;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .group {
+      background: #121a2d;
+      border: 1px solid #23304d;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8da4bd;
+      font-weight: 700;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .angle-pills { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    button, select, input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #304162;
+      border-radius: 8px;
+      background: #182238;
+      color: #f3f7fc;
+      font: inherit;
+    }
+    button { cursor: pointer; font-weight: 600; transition: filter 0.15s, border-color 0.15s, background 0.15s; }
+    button:hover { filter: brightness(1.14); }
+    button.primary { background: #3b49df; border-color: #6b7bff; }
+    button.record { background: #261a36; border-color: #7c5cff; color: #e9ddff; }
+    button.recording { background: #6b1d2f; border-color: #ff4d6d; color: #ffe3e8; }
+    button.pill { padding: 6px 2px; font-size: 11px; text-align: center; }
+    button.pill.active { background: #223b63; border-color: #6ee7ff; color: #6ee7ff; }
+    button.pill.retro-angle.active { background: #164037; border-color: #45ff9a; color: #7dffba; }
+    .control { display: flex; flex-direction: column; gap: 5px; }
+    .control-head { display: flex; justify-content: space-between; font-size: 12px; color: #cde0f5; }
+    .control-val { color: #6ee7ff; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: #6ee7ff; cursor: pointer; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #cde0f5; }
+    .toggle-row input { accent-color: #6ee7ff; width: 16px; height: 16px; cursor: pointer; }
+    .cta-box {
+      font-size: 12px;
+      color: #b4c8e0;
+      background: #0d1220;
+      border: 1px solid #202b42;
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.4;
+    }
+    .sidebar-toggle {
+      display: none;
+      position: fixed;
+      right: 12px;
+      top: 12px;
+      z-index: 20;
+      width: auto;
+      padding: 8px 12px;
+      background: #121a2d;
+      border: 1px solid #3c5077;
+    }
+    @media (max-width: 900px) {
+      .sidebar-toggle { display: block; }
+      .sidebar {
+        position: fixed;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 15;
+        transform: translateX(100%);
+        transition: transform 0.2s;
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <button class="sidebar-toggle" id="sidebarToggle">Controls</button>
+  <div class="app-shell">
+    <main class="stage-area">
+      <div class="phone-frame" id="canvasWrapper" title="Click to Play / Pause &amp; Unlock Audio">
+        <canvas id="simCanvas" width="1080" height="1920"></canvas>
+        <div class="audio-hint visible" id="audioHint">Click anywhere or press Play to start audio</div>
+      </div>
+    </main>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div>
+          <a class="back-link" href="../../index.html">&larr; All Simulations</a>
+          <h1>Corner Reflector</h1>
+        </div>
+        <span>@resonanceloops</span>
+      </div>
+
+      <section class="group">
+        <div class="group-title">Playback &amp; Recording</div>
+        <div class="btn-row">
+          <button id="play" class="primary">Play</button>
+          <button id="resetBtn">Reset</button>
+          <button id="nextAngleBtn">Next +10°</button>
+        </div>
+        <button id="recordBtn" class="record">Record &amp; Download WebM</button>
+        <div class="control">
+          <div class="control-head"><span>Hook Title</span></div>
+          <input type="text" id="hookTitleInput" value="Why Does It Always Return?" />
+        </div>
+        <div class="toggle-row">
+          <label for="showHookToggle">Burn Hook Text into Canvas</label>
+          <input type="checkbox" id="showHookToggle" checked />
+        </div>
+        <div class="cta-box"><strong>Comment CTA:</strong> <span id="ctaText"></span></div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Angle Sweep (40° → 100°, +10° step)</div>
+        <div class="toggle-row">
+          <label for="autoSequenceToggle">Auto-Sweep 40° to 100°</label>
+          <input type="checkbox" id="autoSequenceToggle" checked />
+        </div>
+        <div class="angle-pills" id="anglePills">
+          <button class="pill active" data-angle="40">40°</button>
+          <button class="pill" data-angle="50">50°</button>
+          <button class="pill retro-angle" data-angle="60">60°</button>
+          <button class="pill" data-angle="70">70°</button>
+          <button class="pill" data-angle="80">80°</button>
+          <button class="pill retro-angle" data-angle="90">90°</button>
+          <button class="pill" data-angle="100">100°</button>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Mirror Angle</span><span class="control-val" id="angleVal">40°</span></div>
+          <input type="range" id="angleSlider" min="40" max="110" step="1" value="40" />
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Balls &amp; Trails</div>
+        <div class="control">
+          <div class="control-head"><span>Ball Count</span><span class="control-val" id="ballCountVal">8</span></div>
+          <input type="range" id="ballCount" min="2" max="10" step="2" value="8" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Ball Speed</span><span class="control-val" id="speedVal">780 px/s</span></div>
+          <input type="range" id="speed" min="400" max="1250" step="20" value="780" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Drop Interval (Stagger)</span><span class="control-val" id="staggerVal">0.14s</span></div>
+          <input type="range" id="stagger" min="0" max="0.30" step="0.01" value="0.14" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Ball Radius</span><span class="control-val" id="ballRadiusVal">14px</span></div>
+          <input type="range" id="ballRadius" min="8" max="20" step="1" value="14" />
+        </div>
+        <div class="toggle-row">
+          <label for="persistTrailsToggle">Keep Full Path Trail</label>
+          <input type="checkbox" id="persistTrailsToggle" checked />
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Rainbow Glow &amp; Melody</div>
+        <div class="control">
+          <div class="control-head"><span>Rainbow Palette</span></div>
+          <select id="paletteSelect">
+            <option value="0">Neon Rainbow Spectrum</option>
+            <option value="1">Electric Prism</option>
+            <option value="2">Cyber Aurora</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Musical Scale</span></div>
+          <select id="scaleSelect">
+            <option value="pentatonic_major">Pentatonic Major (Warm Harp)</option>
+            <option value="lydian">Lydian Dream</option>
+            <option value="major_arpeggio">C Major Melodic</option>
+            <option value="hirajoshi">Hirajoshi (Japanese)</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Glow Intensity</span><span class="control-val" id="glowVal">1.00x</span></div>
+          <input type="range" id="glow" min="0.4" max="1.6" step="0.05" value="1.0" />
+        </div>
+        <div class="toggle-row">
+          <label for="bgMusicToggle">Ethereal Drums Backing</label>
+          <input type="checkbox" id="bgMusicToggle" checked />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Backing Volume</span><span class="control-val" id="bgVolumeVal">55%</span></div>
+          <input type="range" id="bgVolume" min="0" max="1" step="0.05" value="0.55" />
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      const W = 1080;
+      const H = 1920;
+      const CENTER_X = W / 2;
+      const EMITTER_Y = 580;
+      const VERTEX_Y = 1490;
+      // Fixed physical mirror arm length (natural hinged V-mirror)
+      const MIRROR_ARM_LENGTH = 650;
+      // Fixed emitter bar span so all 8 balls drop naturally into the mirror from 40° through 100°
+      const FIXED_SLOT_SPAN = 406;
+      const DEFAULT_SEQUENCE = [40, 50, 60, 70, 80, 90, 100];
+
+      const PALETTES = [
+        // 0: Neon Rainbow Spectrum
+        ['#ff2e63', '#ff7b1c', '#ffe135', '#34ff7a', '#00e5ff', '#3b82ff', '#9b51ff', '#ff3be8'],
+        // 1: Electric Prism
+        ['#ff3355', '#ff9900', '#d4ff2a', '#00f5a0', '#00d2ff', '#4d6bff', '#b84dff', '#ff47b8'],
+        // 2: Cyber Aurora
+        ['#ff4d79', '#ff9e44', '#fff066', '#66ff99', '#4df3ff', '#6699ff', '#c278ff', '#ff70d9']
+      ];
+
+      // Melodic ascending scales (one distinct musical note per ball)
+      const SCALES = {
+        pentatonic_major: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00],
+        lydian:           [261.63, 293.66, 329.63, 369.99, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25],
+        major_arpeggio:   [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25],
+        hirajoshi:        [261.63, 293.66, 311.13, 392.00, 415.30, 523.25, 587.33, 622.25, 783.99, 830.61]
+      };
+
+      const DEFAULT_SETUP = {
+        seed: 40100,
+        title: 'Why Does It Always Return?',
+        cta: 'Watch 40° to 100° — which two angles bounce every ball straight back?',
+        config: {
+          sequence: [40, 50, 60, 70, 80, 90, 100],
+          autoSequence: true,
+          angle: 40,
+          ballCount: 8,
+          speed: 780,
+          ballRadius: 14,
+          stagger: 0.14,
+          persistTrails: true,
+          palette: 0,
+          scale: 'pentatonic_major',
+          glow: 1.0,
+          showHook: true,
+          bgMusic: true,
+          bgVolume: 0.55
+        }
+      };
+
+      const DAILY_PRESETS = [
+        {
+          slug: 'linear-sweep-40-to-100',
+          title: 'Why Does It Always Return?',
+          cta: 'Sweeping from 40° to 100° — did you notice 60° and 90° both return straight back?',
+          seed: 40100,
+          config: { ...DEFAULT_SETUP.config, sequence: [40, 50, 60, 70, 80, 90, 100], speed: 820, stagger: 0.13, palette: 0 }
+        },
+        {
+          slug: 'prism-harp-40-to-100',
+          title: '40° to 100°: The Corner Mirror Test',
+          cta: 'Listen to the arpeggio! Only exact divisors of 180° bounce straight back.',
+          seed: 40101,
+          config: { ...DEFAULT_SETUP.config, sequence: [40, 50, 60, 70, 80, 90, 100], speed: 860, stagger: 0.15, palette: 1, scale: 'lydian' }
+        },
+        {
+          slug: 'aurora-melody-40-to-100',
+          title: 'Which Angles Bounce Straight Back?',
+          cta: '60° takes 3 bounces, 90° takes 2 bounces — every other angle misses!',
+          seed: 40102,
+          config: { ...DEFAULT_SETUP.config, sequence: [40, 50, 60, 70, 80, 90, 100], speed: 840, stagger: 0.12, palette: 2, scale: 'major_arpeggio' }
+        }
+      ];
+
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const $ = (id) => document.getElementById(id);
+
+      const state = {
+        seed: DEFAULT_SETUP.seed,
+        title: DEFAULT_SETUP.title,
+        cta: DEFAULT_SETUP.cta,
+        config: { ...DEFAULT_SETUP.config },
+        running: false,
+        elapsed: 0,
+        completed: false,
+        bounceCount: 0,
+
+        // Sequence state machine
+        stageIndex: 0,
+        stagePhase: 'morph', // 'morph' | 'drop' | 'hold'
+        phaseTime: 0,
+        displayAngle: 40,
+        targetAngle: 40,
+        startAngle: 40,
+        morphDuration: 0.55,
+        holdDuration: 0.85,
+
+        // Entities
+        slots: [],
+        balls: [],
+        particles: [],
+        wallFlashes: [],
+        returnedCount: 0,
+        escapedCount: 0,
+        stageOutcome: null, // 'returned' | 'missed' | null
+
+        // Audio
+        audioCtx: null,
+        masterGain: null,
+        delayNode: null,
+        bgGain: null,
+        padGain: null,
+        drumAccum: 0,
+        drumStep: 0,
+        mediaDest: null,
+
+        // Recording
+        recorder: null,
+        chunks: [],
+        isRecording: false
+      };
+
+      // ---- Math & Color Helpers ----
+      function degToRad(d) { return (d * Math.PI) / 180; }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function getRainbowColor(index, total, paletteIdx) {
+        const pal = PALETTES[paletteIdx % PALETTES.length];
+        if (total <= pal.length) {
+          const idx = Math.round((index / Math.max(1, total - 1)) * (pal.length - 1));
+          return pal[idx];
+        }
+        const hue = (index / total) * 330;
+        return `hsl(${hue}, 100%, 60%)`;
+      }
+
+      function isRetroAngle(angleDeg) {
+        const ratio = 180 / angleDeg;
+        return Math.abs(ratio - Math.round(ratio)) < 0.025 && Math.round(ratio) >= 2;
+      }
+
+      function expectedBounces(angleDeg) {
+        if (!isRetroAngle(angleDeg)) return null;
+        return Math.round(180 / angleDeg);
+      }
+
+      // Natural fixed-arm hinged V-mirror geometry
+      function computeGeometry(angleDeg) {
+        const halfRad = degToRad(angleDeg / 2);
+        const halfW = MIRROR_ARM_LENGTH * Math.sin(halfRad);
+        const vertReach = MIRROR_ARM_LENGTH * Math.cos(halfRad);
+
+        const vertex = { x: CENTER_X, y: VERTEX_Y };
+        const leftTop = { x: CENTER_X - halfW, y: VERTEX_Y - vertReach };
+        const rightTop = { x: CENTER_X + halfW, y: VERTEX_Y - vertReach };
+
+        // Inward unit normals pointing into the V
+        const nLeft = { x: Math.cos(halfRad), y: -Math.sin(halfRad) };
+        const nRight = { x: -Math.cos(halfRad), y: -Math.sin(halfRad) };
+
+        // Unit tangents along arms from vertex upward
+        const tLeft = { x: -Math.sin(halfRad), y: -Math.cos(halfRad) };
+        const tRight = { x: Math.sin(halfRad), y: -Math.cos(halfRad) };
+
+        return {
+          angleDeg,
+          halfRad,
+          halfW,
+          vertReach,
+          armLength: MIRROR_ARM_LENGTH,
+          vertex,
+          leftTop,
+          rightTop,
+          nLeft,
+          nRight,
+          tLeft,
+          tRight
+        };
+      }
+
+      // ---- Melodious Per-Ball Audio Synth + Ethereal Drums ----
+      function initAudio() {
+        if (!state.audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ac = new AudioCtx();
+          state.audioCtx = ac;
+
+          const comp = ac.createDynamicsCompressor();
+          comp.threshold.value = -14;
+          comp.knee.value = 18;
+          comp.ratio.value = 4;
+          comp.attack.value = 0.005;
+          comp.release.value = 0.18;
+
+          state.masterGain = ac.createGain();
+          state.masterGain.gain.value = 0.85;
+          comp.connect(state.masterGain);
+          state.compressor = comp;
+
+          // Lush stereo-style echo/reverb tail for ethereal space
+          const delay = ac.createDelay(0.8);
+          delay.delayTime.value = 0.25;
+          const feedback = ac.createGain();
+          feedback.gain.value = 0.34;
+          const wetFilter = ac.createBiquadFilter();
+          wetFilter.type = 'lowpass';
+          wetFilter.frequency.value = 2600;
+          const wetGain = ac.createGain();
+          wetGain.gain.value = 0.36;
+
+          delay.connect(wetFilter);
+          wetFilter.connect(feedback);
+          feedback.connect(delay);
+          wetFilter.connect(wetGain);
+          wetGain.connect(comp);
+          state.delayNode = delay;
+
+          // Ethereal drums & ambient pad bus
+          state.bgGain = ac.createGain();
+          state.bgGain.gain.value = state.config.bgMusic ? state.config.bgVolume : 0.0001;
+          state.bgGain.connect(comp);
+
+          // Warm breathing root+fifth ethereal shimmer pad (audible on laptop & phone speakers)
+          state.padGain = ac.createGain();
+          state.padGain.gain.value = 0.0001;
+          const padFilter = ac.createBiquadFilter();
+          padFilter.type = 'lowpass';
+          padFilter.frequency.value = 680;
+          padFilter.Q.value = 0.8;
+
+          const padLfo = ac.createOscillator();
+          const padLfoGain = ac.createGain();
+          padLfo.frequency.value = 0.16;
+          padLfoGain.gain.value = 220;
+          padLfo.connect(padLfoGain);
+          padLfoGain.connect(padFilter.frequency);
+          padLfo.start();
+
+          [130.81, 196.00, 261.63].forEach((hz, idx) => {
+            const osc = ac.createOscillator();
+            osc.type = idx === 1 ? 'triangle' : 'sine';
+            osc.frequency.value = hz;
+            const g = ac.createGain();
+            g.gain.value = idx === 0 ? 0.18 : idx === 1 ? 0.10 : 0.07;
+            osc.connect(g);
+            g.connect(padFilter);
+            osc.start();
+          });
+
+          padFilter.connect(state.padGain);
+          state.padGain.connect(state.bgGain);
+
+          state.masterGain.connect(ac.destination);
+          state.mediaDest = ac.createMediaStreamDestination();
+          state.masterGain.connect(state.mediaDest);
+        }
+        if (state.audioCtx && state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume().then(() => syncBackingGain()).catch(() => {});
+        }
+        syncBackingGain();
+      }
+
+      function syncBackingGain() {
+        if (!state.audioCtx || !state.bgGain || !state.padGain) return;
+        const now = state.audioCtx.currentTime;
+        const active = state.running && state.config.bgMusic;
+        const targetBg = active ? Math.max(0.0001, state.config.bgVolume) : 0.0001;
+        const targetPad = active ? 0.65 : 0.0001;
+        state.bgGain.gain.cancelScheduledValues(now);
+        state.bgGain.gain.setTargetAtTime(targetBg, now, 0.08);
+        state.padGain.gain.cancelScheduledValues(now);
+        state.padGain.gain.setTargetAtTime(targetPad, now, 0.25);
+      }
+
+      // Ethereal handpan / steel-tongue drum hit
+      function playEtherealDrum(freq, { accent = 1.0, decay = 0.95, pan = 0, isBass = false } = {}) {
+        if (!state.audioCtx || !state.bgGain) return;
+        const ac = state.audioCtx;
+        const now = ac.currentTime;
+
+        const bodyOsc = ac.createOscillator();
+        const overtoneOsc = ac.createOscillator();
+        const filter = ac.createBiquadFilter();
+        const gain = ac.createGain();
+
+        bodyOsc.type = 'sine';
+        overtoneOsc.type = 'triangle';
+
+        // Organic struck-drum pitch bloom (slight downward settle in first 30ms)
+        bodyOsc.frequency.setValueAtTime(freq * (isBass ? 1.12 : 1.03), now);
+        bodyOsc.frequency.exponentialRampToValueAtTime(freq, now + 0.032);
+        overtoneOsc.frequency.setValueAtTime(freq * (isBass ? 2.0 : 2.005), now);
+
+        const overtoneGain = ac.createGain();
+        overtoneGain.gain.value = isBass ? 0.34 : 0.24;
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(isBass ? 900 : 1800, now);
+        filter.frequency.exponentialRampToValueAtTime(isBass ? 280 : 520, now + decay);
+
+        const peak = (isBass ? 0.56 : 0.34) * accent;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peak, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+
+        bodyOsc.connect(filter);
+        overtoneOsc.connect(overtoneGain);
+        overtoneGain.connect(filter);
+        filter.connect(gain);
+
+        let outNode = gain;
+        if (typeof ac.createStereoPanner === 'function') {
+          const panner = ac.createStereoPanner();
+          panner.pan.value = pan;
+          gain.connect(panner);
+          outNode = panner;
+        }
+
+        outNode.connect(state.bgGain);
+        if (state.delayNode) {
+          const send = ac.createGain();
+          send.gain.value = isBass ? 0.28 : 0.48;
+          outNode.connect(send);
+          send.connect(state.delayNode);
+        }
+
+        bodyOsc.start(now);
+        overtoneOsc.start(now);
+        bodyOsc.stop(now + decay + 0.05);
+        overtoneOsc.stop(now + decay + 0.05);
+      }
+
+      // Soft airy shaker / brushed frame-drum breath
+      function playAirPulse(accent = 1.0) {
+        if (!state.audioCtx || !state.bgGain) return;
+        const ac = state.audioCtx;
+        const now = ac.currentTime;
+        const len = Math.floor(ac.sampleRate * 0.075);
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        }
+
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 3400;
+        bp.Q.value = 1.4;
+
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(0.14 * accent, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+
+        src.connect(bp);
+        bp.connect(gain);
+        gain.connect(state.bgGain);
+        src.start(now);
+      }
+
+      // 16-step meditative ethereal drum pattern harmonized to the current scale
+      function updateBackingMusic(dt) {
+        if (!state.config.bgMusic || !state.audioCtx) return;
+        const stepDur = 0.165; // ~91 BPM 16th-note ethereal pulse
+        state.drumAccum += dt;
+        while (state.drumAccum >= stepDur) {
+          state.drumAccum -= stepDur;
+          const s = state.drumStep % 16;
+          const notes = SCALES[state.config.scale] || SCALES.pentatonic_major;
+          // Tuned in laptop/phone-friendly handpan register (C3–A4)
+          const rootBass = notes[0] * 0.5;   // C3 (~131Hz)
+          const fifthBass = notes[3] * 0.5;  // G3 (~196Hz)
+          const rootMid = notes[0];          // C4 (~262Hz)
+          const thirdMid = notes[2];         // E4 (~330Hz)
+          const fifthMid = notes[3];         // G4 (~392Hz)
+          const sixthMid = notes[4];         // A4 (~440Hz)
+
+          if (s === 0) {
+            playEtherealDrum(rootBass, { accent: 1.0, decay: 1.15, pan: 0, isBass: true });
+          } else if (s === 3) {
+            playEtherealDrum(fifthMid, { accent: 0.72, decay: 0.72, pan: -0.35 });
+          } else if (s === 4) {
+            playAirPulse(0.85);
+          } else if (s === 6) {
+            playEtherealDrum(thirdMid, { accent: 0.68, decay: 0.78, pan: 0.35 });
+          } else if (s === 8) {
+            playEtherealDrum(fifthBass, { accent: 0.85, decay: 1.05, pan: 0, isBass: true });
+          } else if (s === 10) {
+            playEtherealDrum(rootMid, { accent: 0.75, decay: 0.82, pan: -0.25 });
+          } else if (s === 12) {
+            playAirPulse(1.0);
+            playEtherealDrum(sixthMid, { accent: 0.65, decay: 0.68, pan: 0.3 });
+          } else if (s === 14) {
+            playEtherealDrum(fifthMid, { accent: 0.62, decay: 0.72, pan: -0.2 });
+          }
+
+          state.drumStep++;
+        }
+      }
+
+      // Each ball has its own distinct pitch, gentle timbre variation, and stereo pan
+      function playBallNote(ballIdx, totalBalls, bounceNum, kind = 'bounce') {
+        if (!state.audioCtx || !state.compressor) return;
+        const ac = state.audioCtx;
+        const now = ac.currentTime;
+        const notes = SCALES[state.config.scale] || SCALES.pentatonic_major;
+        const baseFreq = notes[ballIdx % notes.length];
+
+        let freq = baseFreq;
+        if (kind === 'launch') {
+          freq = baseFreq * 0.5;
+        } else if (kind === 'bounce') {
+          const mults = [1, 1.0, 1.25, 1.5, 2.0];
+          freq = baseFreq * (mults[Math.min(bounceNum, mults.length - 1)] || 1);
+        } else if (kind === 'return') {
+          freq = baseFreq * 2;
+        } else if (kind === 'miss') {
+          freq = baseFreq * 0.75;
+        }
+
+        const osc1 = ac.createOscillator();
+        const osc2 = ac.createOscillator();
+        const filter = ac.createBiquadFilter();
+        const gain = ac.createGain();
+
+        osc1.type = 'sine';
+        osc2.type = ballIdx % 2 === 0 ? 'triangle' : 'sine';
+        const harmonicRatio = 2 + (ballIdx % 3) * 0.5;
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * harmonicRatio, now);
+
+        const osc2Gain = ac.createGain();
+        osc2Gain.gain.value = kind === 'return' ? 0.28 : kind === 'launch' ? 0.12 : 0.20;
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(kind === 'miss' ? 950 : 3400 + ballIdx * 260, now);
+        filter.frequency.exponentialRampToValueAtTime(750, now + 0.45);
+
+        const peak = kind === 'return' ? 0.42 : kind === 'launch' ? 0.16 : kind === 'miss' ? 0.12 : 0.32;
+        const dur = kind === 'return' ? 0.55 : kind === 'launch' ? 0.20 : kind === 'miss' ? 0.28 : 0.40;
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peak, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        const panVal = totalBalls > 1 ? ((ballIdx / (totalBalls - 1)) * 2 - 1) * 0.6 : 0;
+        let outNode = gain;
+        if (typeof ac.createStereoPanner === 'function') {
+          const panner = ac.createStereoPanner();
+          panner.pan.value = panVal;
+          gain.connect(panner);
+          outNode = panner;
+        }
+
+        osc1.connect(filter);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(filter);
+        filter.connect(gain);
+
+        outNode.connect(state.compressor);
+        if (state.delayNode && kind !== 'miss') {
+          outNode.connect(state.delayNode);
+        }
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.05);
+        osc2.stop(now + dur + 0.05);
+      }
+
+      // ---- Stage & Entity Setup ----
+      function buildSlotsAndBalls() {
+        const count = Math.max(2, state.config.ballCount);
+        const spacing = count > 1 ? FIXED_SLOT_SPAN / (count - 1) : 0;
+        const startX = CENTER_X - FIXED_SLOT_SPAN / 2;
+
+        state.slots = [];
+        state.balls = [];
+        state.particles = [];
+        state.wallFlashes = [];
+        state.returnedCount = 0;
+        state.escapedCount = 0;
+        state.stageOutcome = null;
+
+        for (let i = 0; i < count; i++) {
+          const x = startX + i * spacing;
+          const color = getRainbowColor(i, count, state.config.palette);
+          state.slots.push({
+            index: i,
+            x,
+            y: EMITTER_Y,
+            color,
+            caughtColor: null,
+            pulse: 0
+          });
+
+          state.balls.push({
+            index: i,
+            x,
+            y: EMITTER_Y + 24,
+            vx: 0,
+            vy: state.config.speed,
+            color,
+            delay: i * state.config.stagger,
+            launched: state.config.stagger <= 0,
+            active: true,
+            status: 'waiting', // 'waiting' | 'falling' | 'returned' | 'escaped'
+            bounces: 0,
+            trail: []
+          });
+        }
+      }
+
+      function startStage(stageIdx, immediate = false) {
+        const seq = state.config.sequence || DEFAULT_SEQUENCE;
+        state.stageIndex = stageIdx % seq.length;
+        const nextAngle = state.config.autoSequence ? seq[state.stageIndex] : state.config.angle;
+        state.startAngle = immediate ? nextAngle : state.displayAngle;
+        state.targetAngle = nextAngle;
+        state.config.angle = nextAngle;
+        state.phaseTime = 0;
+
+        if (immediate) {
+          state.displayAngle = nextAngle;
+          state.stagePhase = 'drop';
+          buildSlotsAndBalls();
+        } else {
+          state.stagePhase = 'morph';
+          state.balls = [];
+          state.particles = [];
+          state.wallFlashes = [];
+          state.stageOutcome = null;
+          // Keep slots visible and clean while mirror hinges open
+          for (const s of state.slots) {
+            s.caughtColor = null;
+            s.pulse = 0;
+          }
+        }
+        syncAngleUI();
+      }
+
+      function spawnSparks(x, y, color, count = 9) {
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const spd = 65 + Math.random() * 175;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            color,
+            life: 1,
+            decay: 2.0 + Math.random() * 1.4,
+            size: 2.2 + Math.random() * 3.2
+          });
+        }
+      }
+
+      // ---- Real Specular Reflection Physics (Continuous Ray-Segment Collision) ----
+      function advanceBall(ball, dt, geom) {
+        if (!ball.active) return;
+
+        if (ball.delay > 0) {
+          ball.delay -= dt;
+          if (ball.delay > 0) return;
+        }
+
+        if (!ball.launched || ball.status === 'waiting') {
+          ball.launched = true;
+          ball.status = 'falling';
+          ball.trail.push({ x: ball.x, y: ball.y });
+          const slot = state.slots[ball.index];
+          if (slot) slot.pulse = 0.7;
+          playBallNote(ball.index, state.balls.length, 0, 'launch');
+        }
+
+        const r = state.config.ballRadius;
+        const sinHalf = Math.sin(geom.halfRad);
+        // Offset collision vertex inward by r / sin(theta/2) so ball surface touches the mirror exactly
+        const colVertexX = geom.vertex.x;
+        const colVertexY = geom.vertex.y - r / Math.max(0.18, sinHalf);
+
+        let remaining = dt;
+        let safety = 0;
+
+        while (remaining > 1e-6 && safety < 8 && ball.active) {
+          safety++;
+          let bestT = remaining + 1;
+          let hitWall = null;
+          let hitNormal = null;
+
+          const walls = [
+            { name: 'left', n: geom.nLeft, t: geom.tLeft },
+            { name: 'right', n: geom.nRight, t: geom.tRight }
+          ];
+
+          for (const w of walls) {
+            const dx = ball.x - colVertexX;
+            const dy = ball.y - colVertexY;
+            const dist = dx * w.n.x + dy * w.n.y;
+            const vn = ball.vx * w.n.x + ball.vy * w.n.y;
+
+            if (vn < -1e-6) {
+              const tHit = -dist / vn;
+              if (tHit >= -1e-5 && tHit <= remaining) {
+                const clampedT = Math.max(0, tHit);
+                const hx = ball.x + ball.vx * clampedT;
+                const hy = ball.y + ball.vy * clampedT;
+                const s = (hx - colVertexX) * w.t.x + (hy - colVertexY) * w.t.y;
+                if (s >= -1 && s <= geom.armLength + 4) {
+                  if (clampedT < bestT) {
+                    bestT = clampedT;
+                    hitWall = w.name;
+                    hitNormal = w.n;
+                  }
+                }
+              }
+            }
+          }
+
+          if (hitWall && bestT <= remaining) {
+            ball.x += ball.vx * bestT;
+            ball.y += ball.vy * bestT;
+            ball.trail.push({ x: ball.x, y: ball.y });
+
+            // Law of reflection: v' = v - 2(v·n)n
+            const vn = ball.vx * hitNormal.x + ball.vy * hitNormal.y;
+            ball.vx -= 2 * vn * hitNormal.x;
+            ball.vy -= 2 * vn * hitNormal.y;
+
+            const mag = Math.hypot(ball.vx, ball.vy) || 1;
+            ball.vx = (ball.vx / mag) * state.config.speed;
+            ball.vy = (ball.vy / mag) * state.config.speed;
+
+            ball.bounces++;
+            state.bounceCount++;
+
+            const surfX = ball.x - hitNormal.x * r;
+            const surfY = ball.y - hitNormal.y * r;
+            state.wallFlashes.push({ x: surfX, y: surfY, color: ball.color, life: 1 });
+            spawnSparks(surfX, surfY, ball.color, 8);
+            playBallNote(ball.index, state.balls.length, ball.bounces, 'bounce');
+
+            ball.x += hitNormal.x * 0.01;
+            ball.y += hitNormal.y * 0.01;
+            remaining -= bestT;
+          } else {
+            ball.x += ball.vx * remaining;
+            ball.y += ball.vy * remaining;
+            remaining = 0;
+          }
+
+          // Check if returning straight up into a top catcher slot
+          if (ball.bounces > 0 && ball.vy < -10 && ball.y <= EMITTER_Y + 18) {
+            let matchedSlot = null;
+            let bestDx = 24;
+            for (const slot of state.slots) {
+              const d = Math.abs(ball.x - slot.x);
+              if (d < bestDx) {
+                bestDx = d;
+                matchedSlot = slot;
+              }
+            }
+            if (matchedSlot && Math.abs(ball.vx) < 22) {
+              ball.x = matchedSlot.x;
+              ball.y = EMITTER_Y + 14;
+              ball.trail.push({ x: ball.x, y: ball.y });
+              ball.active = false;
+              ball.status = 'returned';
+              matchedSlot.caughtColor = ball.color;
+              matchedSlot.pulse = 1;
+              state.returnedCount++;
+              spawnSparks(matchedSlot.x, EMITTER_Y + 10, ball.color, 14);
+              playBallNote(matchedSlot.index, state.balls.length, 0, 'return');
+              break;
+            }
+          }
+
+          // Escaped / diverged off-screen
+          if (ball.x < -36 || ball.x > W + 36 || ball.y < 390 || ball.y > H + 50) {
+            ball.active = false;
+            ball.status = 'escaped';
+            state.escapedCount++;
+            playBallNote(ball.index, state.balls.length, 0, 'miss');
+            break;
+          }
+        }
+
+        const last = ball.trail[ball.trail.length - 1];
+        if (!last || Math.hypot(ball.x - last.x, ball.y - last.y) > 4) {
+          ball.trail.push({ x: ball.x, y: ball.y });
+          if (!state.config.persistTrails && ball.trail.length > 42) {
+            ball.trail.shift();
+          }
+        }
+      }
+
+      // ---- Simulation Step ----
+      function step(dt) {
+        if (!state.running) return;
+        state.elapsed += dt;
+        state.phaseTime += dt;
+        updateBackingMusic(dt);
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.96;
+          p.vy *= 0.96;
+          p.life -= p.decay * dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+        for (let i = state.wallFlashes.length - 1; i >= 0; i--) {
+          state.wallFlashes[i].life -= dt * 2.8;
+          if (state.wallFlashes[i].life <= 0) state.wallFlashes.splice(i, 1);
+        }
+        for (const s of state.slots) {
+          if (s.pulse > 0) s.pulse = Math.max(0, s.pulse - dt * 1.9);
+        }
+
+        if (state.stagePhase === 'morph') {
+          const t = Math.min(1, state.phaseTime / state.morphDuration);
+          const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          state.displayAngle = state.startAngle + (state.targetAngle - state.startAngle) * ease;
+
+          if (t >= 1) {
+            state.displayAngle = state.targetAngle;
+            state.stagePhase = 'drop';
+            state.phaseTime = 0;
+            buildSlotsAndBalls();
+          }
+          return;
+        }
+
+        if (state.stagePhase === 'drop') {
+          const geom = computeGeometry(state.displayAngle);
+          let anyActive = false;
+          for (const ball of state.balls) {
+            advanceBall(ball, dt, geom);
+            if (ball.active) anyActive = true;
+          }
+          if (!anyActive || state.phaseTime > 8.5) {
+            state.stageOutcome = state.returnedCount === state.balls.length ? 'returned' : 'missed';
+            state.stagePhase = 'hold';
+            state.phaseTime = 0;
+          }
+          return;
+        }
+
+        if (state.stagePhase === 'hold') {
+          const seq = state.config.sequence || DEFAULT_SEQUENCE;
+          const isFinalStage = state.stageIndex === seq.length - 1;
+          const holdLimit = isFinalStage ? 1.5 : state.holdDuration;
+          if (state.phaseTime >= holdLimit) {
+            if (state.config.autoSequence) {
+              if (isFinalStage) {
+                state.completed = true;
+                startStage(0, false);
+              } else {
+                startStage(state.stageIndex + 1, false);
+              }
+            } else {
+              buildSlotsAndBalls();
+              state.stagePhase = 'drop';
+              state.phaseTime = 0;
+            }
+          }
+        }
+      }
+
+      // ---- Rendering (Zero-shadowBlur High-FPS Pipeline) ----
+      const glowSpriteCache = new Map();
+      function getGlowSprite(color) {
+        if (glowSpriteCache.has(color)) return glowSpriteCache.get(color);
+        const size = 128;
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext('2d');
+        const c = size / 2;
+        const grad = octx.createRadialGradient(c, c, 2, c, c, c);
+        grad.addColorStop(0, hexToRgba(color, 0.92));
+        grad.addColorStop(0.28, hexToRgba(color, 0.42));
+        grad.addColorStop(0.65, hexToRgba(color, 0.12));
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        octx.fillStyle = grad;
+        octx.fillRect(0, 0, size, size);
+        glowSpriteCache.set(color, off);
+        return off;
+      }
+
+      const bgHeaderCache = {
+        canvas: null,
+        key: ''
+      };
+
+      function drawRoundedRect(targetCtx, x, y, w, h, r) {
+        targetCtx.beginPath();
+        targetCtx.roundRect(x, y, w, h, r);
+      }
+
+      function ensureStaticLayer() {
+        const key = `${state.config.showHook}|${state.title}|${state.config.autoSequence}|${state.stageIndex}|${Math.round(state.displayAngle)}`;
+        if (bgHeaderCache.canvas && bgHeaderCache.key === key) return bgHeaderCache.canvas;
+
+        if (!bgHeaderCache.canvas) {
+          bgHeaderCache.canvas = document.createElement('canvas');
+          bgHeaderCache.canvas.width = W;
+          bgHeaderCache.canvas.height = H;
+        }
+        const bctx = bgHeaderCache.canvas.getContext('2d');
+
+        // Background gradient
+        const bgGrad = bctx.createRadialGradient(CENTER_X, VERTEX_Y - 260, 40, CENTER_X, H * 0.52, H * 0.75);
+        bgGrad.addColorStop(0, '#0d1424');
+        bgGrad.addColorStop(0.55, '#070b14');
+        bgGrad.addColorStop(1, '#03050a');
+        bctx.fillStyle = bgGrad;
+        bctx.fillRect(0, 0, W, H);
+
+        // Hook header & angle pills
+        if (state.config.showHook) {
+          bctx.save();
+          bctx.textAlign = 'center';
+          bctx.textBaseline = 'middle';
+          bctx.font = '700 64px Georgia, "Times New Roman", serif';
+          const titleGrad = bctx.createLinearGradient(120, 0, W - 120, 0);
+          titleGrad.addColorStop(0.0, '#ff4d8d');
+          titleGrad.addColorStop(0.28, '#c06bff');
+          titleGrad.addColorStop(0.55, '#4dff9b');
+          titleGrad.addColorStop(0.82, '#38e8ff');
+          titleGrad.addColorStop(1.0, '#ff66e5');
+
+          // Soft layered glow without shadowBlur
+          bctx.globalAlpha = 0.25;
+          bctx.lineWidth = 6;
+          bctx.strokeStyle = '#6ee7ff';
+          bctx.strokeText(state.title || 'Why Does It Always Return?', CENTER_X, 200);
+          bctx.globalAlpha = 1;
+          bctx.fillStyle = titleGrad;
+          bctx.fillText(state.title || 'Why Does It Always Return?', CENTER_X, 200);
+          bctx.restore();
+
+          const seq = state.config.autoSequence
+            ? (state.config.sequence || DEFAULT_SEQUENCE)
+            : [Math.round(state.displayAngle)];
+          const pillW = seq.length > 5 ? 92 : 108;
+          const pillH = 42;
+          const gap = 10;
+          const totalW = seq.length * pillW + (seq.length - 1) * gap;
+          const startX = CENTER_X - totalW / 2;
+          const y = 290;
+
+          bctx.save();
+          drawRoundedRect(bctx, startX - 16, y - 10, totalW + 32, pillH + 20, 18);
+          bctx.fillStyle = 'rgba(9, 14, 28, 0.78)';
+          bctx.fill();
+          bctx.strokeStyle = 'rgba(96, 140, 210, 0.24)';
+          bctx.lineWidth = 1.5;
+          bctx.stroke();
+
+          bctx.font = '700 23px system-ui, -apple-system, sans-serif';
+          bctx.textAlign = 'center';
+          bctx.textBaseline = 'middle';
+
+          seq.forEach((deg, idx) => {
+            const px = startX + idx * (pillW + gap);
+            const isCurrent = state.config.autoSequence ? idx === state.stageIndex : true;
+            const isRetro = isRetroAngle(deg);
+
+            if (isCurrent) {
+              drawRoundedRect(bctx, px - 3, y - 3, pillW + 6, pillH + 6, 13);
+              bctx.strokeStyle = isRetro ? 'rgba(69, 255, 154, 0.28)' : 'rgba(56, 217, 255, 0.28)';
+              bctx.lineWidth = 5;
+              bctx.stroke();
+            }
+
+            drawRoundedRect(bctx, px, y, pillW, pillH, 10);
+            if (isCurrent) {
+              bctx.fillStyle = isRetro ? 'rgba(69, 255, 154, 0.22)' : 'rgba(56, 217, 255, 0.18)';
+              bctx.strokeStyle = isRetro ? '#45ff9a' : '#52d6ff';
+            } else {
+              bctx.fillStyle = 'rgba(20, 29, 52, 0.5)';
+              bctx.strokeStyle = 'rgba(95, 120, 165, 0.24)';
+            }
+            bctx.lineWidth = isCurrent ? 2.4 : 1.3;
+            bctx.fill();
+            bctx.stroke();
+
+            bctx.fillStyle = isCurrent ? (isRetro ? '#a8ffcf' : '#c2f2ff') : '#7589a4';
+            bctx.fillText(`${deg}°`, px + pillW / 2, y + pillH / 2 + 1);
+          });
+          bctx.restore();
+        }
+
+        // Watermark
+        bctx.save();
+        bctx.fillStyle = 'rgba(155, 180, 215, 0.35)';
+        bctx.font = '600 22px system-ui, -apple-system, sans-serif';
+        bctx.textAlign = 'center';
+        bctx.fillText('@resonanceloops', CENTER_X, H - 54);
+        bctx.restore();
+
+        bgHeaderCache.key = key;
+        return bgHeaderCache.canvas;
+      }
+
+      function renderEmitterBar() {
+        const glowMult = state.config.glow;
+        ctx.save();
+        const railGrad = ctx.createLinearGradient(140, EMITTER_Y, W - 140, EMITTER_Y);
+        railGrad.addColorStop(0, 'rgba(110, 150, 210, 0)');
+        railGrad.addColorStop(0.18, 'rgba(130, 165, 220, 0.28)');
+        railGrad.addColorStop(0.82, 'rgba(130, 165, 220, 0.28)');
+        railGrad.addColorStop(1, 'rgba(110, 150, 210, 0)');
+        ctx.strokeStyle = railGrad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(140, EMITTER_Y);
+        ctx.lineTo(W - 140, EMITTER_Y);
+        ctx.stroke();
+
+        const slotCount = state.slots.length;
+        const spacing = slotCount > 1 ? FIXED_SLOT_SPAN / (slotCount - 1) : 60;
+        const slotW = Math.min(48, Math.max(30, spacing * 0.72));
+        const slotH = 24;
+
+        for (const slot of state.slots) {
+          const activeColor = slot.caughtColor || slot.color;
+          const isCaught = Boolean(slot.caughtColor);
+
+          if (isCaught || slot.pulse > 0.05) {
+            const haloSize = (isCaught ? 46 : 36) * glowMult;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = isCaught ? 0.5 + slot.pulse * 0.35 : slot.pulse * 0.45;
+            ctx.drawImage(getGlowSprite(activeColor), slot.x - haloSize, slot.y - haloSize, haloSize * 2, haloSize * 2);
+            ctx.restore();
+          }
+
+          drawRoundedRect(ctx, slot.x - slotW / 2, slot.y - slotH / 2, slotW, slotH, 7);
+          ctx.fillStyle = isCaught
+            ? hexToRgba(activeColor, 0.34 + slot.pulse * 0.32)
+            : hexToRgba(slot.color, 0.08 + slot.pulse * 0.25);
+          ctx.fill();
+
+          ctx.strokeStyle = isCaught ? activeColor : hexToRgba(slot.color, 0.65);
+          ctx.lineWidth = isCaught ? 2.8 : 1.8;
+          ctx.stroke();
+
+          ctx.strokeStyle = isCaught ? '#ffffff' : hexToRgba(slot.color, 0.85);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(slot.x - slotW * 0.32, slot.y + slotH / 2 - 1);
+          ctx.lineTo(slot.x + slotW * 0.32, slot.y + slotH / 2 - 1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function renderMirrors(geom) {
+        const glowMult = state.config.glow;
+        const roundedAngle = Math.round(state.displayAngle);
+        const isRetro = isRetroAngle(state.displayAngle);
+
+        ctx.save();
+        // Clean angle arc inside vertex
+        const arcR = 88;
+        const startA = -Math.PI / 2 - geom.halfRad;
+        const endA = -Math.PI / 2 + geom.halfRad;
+        ctx.beginPath();
+        ctx.arc(geom.vertex.x, geom.vertex.y, arcR, startA, endA);
+        ctx.strokeStyle = isRetro ? 'rgba(92, 255, 168, 0.25)' : 'rgba(255, 216, 102, 0.22)';
+        ctx.lineWidth = 8;
+        ctx.stroke();
+        ctx.strokeStyle = isRetro ? 'rgba(92, 255, 168, 0.88)' : 'rgba(255, 216, 102, 0.75)';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(geom.vertex.x, geom.vertex.y);
+        ctx.arc(geom.vertex.x, geom.vertex.y, arcR, startA, endA);
+        ctx.closePath();
+        ctx.fillStyle = isRetro ? 'rgba(69, 255, 154, 0.08)' : 'rgba(255, 216, 102, 0.06)';
+        ctx.fill();
+
+        // Right-angle square marker at 90°
+        if (Math.abs(state.displayAngle - 90) < 0.8) {
+          const sq = 32;
+          const p1x = geom.vertex.x + geom.tLeft.x * sq;
+          const p1y = geom.vertex.y + geom.tLeft.y * sq;
+          const p2x = p1x + geom.tRight.x * sq;
+          const p2y = p1y + geom.tRight.y * sq;
+          const p3x = geom.vertex.x + geom.tRight.x * sq;
+          const p3y = geom.vertex.y + geom.tRight.y * sq;
+          ctx.beginPath();
+          ctx.moveTo(p1x, p1y);
+          ctx.lineTo(p2x, p2y);
+          ctx.lineTo(p3x, p3y);
+          ctx.strokeStyle = 'rgba(130, 255, 190, 0.95)';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        }
+
+        // Natural physical mirror arms: metallic backing + layered glass halo + silvered reflective face
+        const drawMirrorArm = (endPt, normal) => {
+          const backOff = 7;
+          ctx.beginPath();
+          ctx.moveTo(geom.vertex.x - normal.x * backOff, geom.vertex.y - normal.y * backOff);
+          ctx.lineTo(endPt.x - normal.x * backOff, endPt.y - normal.y * backOff);
+          ctx.strokeStyle = 'rgba(65, 92, 130, 0.72)';
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(geom.vertex.x, geom.vertex.y);
+          ctx.lineTo(endPt.x, endPt.y);
+          ctx.strokeStyle = `rgba(140, 224, 255, ${0.14 * glowMult})`;
+          ctx.lineWidth = 22;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(180, 230, 255, ${0.34 * glowMult})`;
+          ctx.lineWidth = 11;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#f2f9ff';
+          ctx.lineWidth = 4.8;
+          ctx.stroke();
+        };
+
+        drawMirrorArm(geom.leftTop, geom.nLeft);
+        drawMirrorArm(geom.rightTop, geom.nRight);
+
+        // Clean hinge pin at the bottom vertex
+        ctx.beginPath();
+        ctx.arc(geom.vertex.x, geom.vertex.y, 12, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(140, 224, 255, 0.28)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(geom.vertex.x, geom.vertex.y, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#dceeff';
+        ctx.fill();
+
+        // Mirror impact flashes (using cached glow sprite)
+        if (state.wallFlashes.length > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (const f of state.wallFlashes) {
+            ctx.globalAlpha = Math.max(0, f.life);
+            ctx.drawImage(getGlowSprite(f.color), f.x - 42, f.y - 42, 84, 84);
+          }
+          ctx.restore();
+        }
+
+        // Clean degree readout below vertex
+        ctx.font = '800 84px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.strokeStyle = isRetro ? 'rgba(69, 255, 154, 0.25)' : 'rgba(255, 216, 102, 0.22)';
+        ctx.lineWidth = 8;
+        ctx.strokeText(`${roundedAngle}°`, geom.vertex.x, geom.vertex.y + 34);
+        ctx.fillStyle = isRetro ? '#6bffb0' : '#ffe066';
+        ctx.fillText(`${roundedAngle}°`, geom.vertex.x, geom.vertex.y + 34);
+
+        // Concise physics status line
+        ctx.font = '700 27px system-ui, -apple-system, sans-serif';
+        const expB = expectedBounces(state.displayAngle);
+        let statusText = '';
+        let statusColor = '#98b2cf';
+
+        if (state.stageOutcome === 'returned') {
+          statusText = expB ? `RETURNED! (${expB} BOUNCES)` : 'RETURNED STRAIGHT BACK!';
+          statusColor = '#5bffa8';
+        } else if (state.stageOutcome === 'missed') {
+          statusText = 'MISSED — BEAMS DIVERGE';
+          statusColor = '#ff7b98';
+        } else if (state.stagePhase === 'morph') {
+          statusText = `OPENING MIRROR TO ${Math.round(state.targetAngle)}°`;
+          statusColor = '#7dd3fc';
+        } else if (expB) {
+          statusText = `180° ÷ ${roundedAngle}° = ${expB} BOUNCES`;
+          statusColor = '#8affc1';
+        } else {
+          statusText = `180° ÷ ${roundedAngle}° = ${(180 / state.displayAngle).toFixed(2)}`;
+          statusColor = '#b4c6de';
+        }
+
+        ctx.fillStyle = statusColor;
+        ctx.fillText(statusText, geom.vertex.x, geom.vertex.y + 132);
+        ctx.restore();
+      }
+
+      function renderBallsAndTrails() {
+        const glowMult = state.config.glow;
+        const r = state.config.ballRadius;
+
+        // 1. Glowing rainbow trails (3-pass layered additive strokes — zero shadowBlur)
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        for (const ball of state.balls) {
+          if (ball.trail.length < 2) continue;
+
+          ctx.beginPath();
+          ctx.moveTo(ball.trail[0].x, ball.trail[0].y);
+          for (let i = 1; i < ball.trail.length; i++) {
+            ctx.lineTo(ball.trail[i].x, ball.trail[i].y);
+          }
+
+          ctx.strokeStyle = hexToRgba(ball.color, Math.min(0.35, 0.16 * glowMult));
+          ctx.lineWidth = 20;
+          ctx.stroke();
+
+          ctx.strokeStyle = hexToRgba(ball.color, Math.min(0.85, 0.52 * glowMult));
+          ctx.lineWidth = 9;
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.8;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. Impact sparks (zero shadowBlur)
+        if (state.particles.length > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (const p of state.particles) {
+            const rad = Math.max(0.5, p.size * p.life);
+            ctx.fillStyle = hexToRgba(p.color, Math.max(0, p.life * 0.35));
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rad * 2.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = hexToRgba(p.color, Math.max(0, p.life));
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 3. Glowing rainbow orbs (cached radial glow sprite + crisp vector ring)
+        ctx.save();
+        const auraR = r * 2.8;
+        for (const ball of state.balls) {
+          if (ball.status === 'escaped' || ball.status === 'waiting') continue;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = Math.min(1, 0.85 * glowMult);
+          ctx.drawImage(getGlowSprite(ball.color), ball.x - auraR, ball.y - auraR, auraR * 2, auraR * 2);
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = hexToRgba(ball.color, 0.28);
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, r * 0.36, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function render() {
+        const geom = computeGeometry(state.displayAngle);
+        ctx.drawImage(ensureStaticLayer(), 0, 0);
+        renderMirrors(geom);
+        renderBallsAndTrails();
+        renderEmitterBar();
+      }
+
+      // ---- Loop ----
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const substeps = 2;
+        for (let i = 0; i < substeps; i++) step(dt / substeps);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // ---- Config & UI Wiring ----
+      function syncAngleUI() {
+        const deg = Math.round(state.targetAngle);
+        const slider = $('angleSlider');
+        const val = $('angleVal');
+        if (slider) slider.value = String(deg);
+        if (val) val.textContent = `${deg}°`;
+        document.querySelectorAll('#anglePills .pill').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.angle) === deg);
+        });
+      }
+
+      function setConfig(payload) {
+        const merged = {
+          seed: payload?.seed ?? DEFAULT_SETUP.seed,
+          title: payload?.title ?? DEFAULT_SETUP.title,
+          cta: payload?.cta ?? DEFAULT_SETUP.cta,
+          config: { ...DEFAULT_SETUP.config, ...(payload?.config || {}) }
+        };
+        state.seed = merged.seed;
+        state.title = merged.title;
+        state.cta = merged.cta;
+        state.config = merged.config;
+        state.elapsed = 0;
+        state.completed = false;
+        state.bounceCount = 0;
+
+        $('hookTitleInput').value = state.title;
+        $('ctaText').textContent = state.cta;
+        $('showHookToggle').checked = Boolean(state.config.showHook);
+        $('autoSequenceToggle').checked = Boolean(state.config.autoSequence);
+        $('persistTrailsToggle').checked = Boolean(state.config.persistTrails);
+        $('ballCount').value = state.config.ballCount;
+        $('ballCountVal').textContent = state.config.ballCount;
+        $('speed').value = state.config.speed;
+        $('speedVal').textContent = `${state.config.speed} px/s`;
+        $('ballRadius').value = state.config.ballRadius;
+        $('ballRadiusVal').textContent = `${state.config.ballRadius}px`;
+        $('stagger').value = state.config.stagger;
+        $('staggerVal').textContent = `${Number(state.config.stagger).toFixed(2)}s`;
+        $('paletteSelect').value = String(state.config.palette);
+        $('scaleSelect').value = state.config.scale;
+        $('glow').value = state.config.glow;
+        $('glowVal').textContent = `${Number(state.config.glow).toFixed(2)}x`;
+        $('bgMusicToggle').checked = Boolean(state.config.bgMusic);
+        $('bgVolume').value = state.config.bgVolume;
+        $('bgVolumeVal').textContent = `${Math.round(state.config.bgVolume * 100)}%`;
+        state.drumAccum = 0;
+        state.drumStep = 0;
+        syncBackingGain();
+
+        startStage(0, true);
+        render();
+      }
+
+      function togglePlay() {
+        initAudio();
+        state.running = !state.running;
+        $('play').textContent = state.running ? 'Pause' : 'Play';
+        if (state.running) $('audioHint').classList.remove('visible');
+        syncBackingGain();
+      }
+
+      $('play').addEventListener('click', togglePlay);
+      $('canvasWrapper').addEventListener('click', togglePlay);
+      $('resetBtn').addEventListener('click', () => {
+        initAudio();
+        state.elapsed = 0;
+        state.completed = false;
+        state.bounceCount = 0;
+        startStage(0, true);
+      });
+      $('nextAngleBtn').addEventListener('click', () => {
+        initAudio();
+        const seq = state.config.sequence || DEFAULT_SEQUENCE;
+        state.config.autoSequence = true;
+        $('autoSequenceToggle').checked = true;
+        startStage((state.stageIndex + 1) % seq.length, false);
+        if (!state.running) togglePlay();
+      });
+
+      $('sidebarToggle').addEventListener('click', () => $('sidebar').classList.toggle('open'));
+
+      $('hookTitleInput').addEventListener('input', (e) => { state.title = e.target.value; });
+      $('showHookToggle').addEventListener('change', (e) => { state.config.showHook = e.target.checked; });
+      $('autoSequenceToggle').addEventListener('change', (e) => {
+        state.config.autoSequence = e.target.checked;
+        if (e.target.checked) startStage(0, false);
+      });
+      $('persistTrailsToggle').addEventListener('change', (e) => { state.config.persistTrails = e.target.checked; });
+
+      document.querySelectorAll('#anglePills .pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          initAudio();
+          const deg = Number(btn.dataset.angle);
+          const seq = state.config.sequence || DEFAULT_SEQUENCE;
+          const idx = seq.indexOf(deg);
+          if (idx >= 0) {
+            state.stageIndex = idx;
+            state.startAngle = state.displayAngle;
+            state.targetAngle = deg;
+            state.config.angle = deg;
+            state.stagePhase = 'morph';
+            state.phaseTime = 0;
+            state.balls = [];
+            state.stageOutcome = null;
+            for (const s of state.slots) { s.caughtColor = null; s.pulse = 0; }
+            syncAngleUI();
+          }
+          if (!state.running) togglePlay();
+        });
+      });
+
+      $('angleSlider').addEventListener('input', (e) => {
+        const deg = Number(e.target.value);
+        state.config.autoSequence = false;
+        $('autoSequenceToggle').checked = false;
+        state.config.angle = deg;
+        state.displayAngle = deg;
+        state.targetAngle = deg;
+        state.stagePhase = 'drop';
+        state.phaseTime = 0;
+        buildSlotsAndBalls();
+        syncAngleUI();
+      });
+
+      function bindRange(id, valId, key, { rebuild = false, fmt = (v) => String(v) } = {}) {
+        $(id).addEventListener('input', (e) => {
+          const val = Number(e.target.value);
+          state.config[key] = val;
+          $(valId).textContent = fmt(val);
+          if (rebuild) {
+            buildSlotsAndBalls();
+            state.stagePhase = 'drop';
+            state.phaseTime = 0;
+          }
+        });
+      }
+
+      bindRange('ballCount', 'ballCountVal', 'ballCount', { rebuild: true });
+      bindRange('speed', 'speedVal', 'speed', { rebuild: true, fmt: (v) => `${v} px/s` });
+      bindRange('ballRadius', 'ballRadiusVal', 'ballRadius', { rebuild: true, fmt: (v) => `${v}px` });
+      bindRange('stagger', 'staggerVal', 'stagger', { rebuild: true, fmt: (v) => `${v.toFixed(2)}s` });
+      bindRange('glow', 'glowVal', 'glow', { fmt: (v) => `${v.toFixed(2)}x` });
+
+      $('paletteSelect').addEventListener('change', (e) => {
+        state.config.palette = Number(e.target.value);
+        buildSlotsAndBalls();
+      });
+      $('scaleSelect').addEventListener('change', (e) => { state.config.scale = e.target.value; });
+      $('bgMusicToggle').addEventListener('change', (e) => {
+        state.config.bgMusic = e.target.checked;
+        initAudio();
+        syncBackingGain();
+      });
+      $('bgVolume').addEventListener('input', (e) => {
+        state.config.bgVolume = Number(e.target.value);
+        $('bgVolumeVal').textContent = `${Math.round(state.config.bgVolume * 100)}%`;
+        syncBackingGain();
+      });
+
+      // WebM recording button
+      $('recordBtn').addEventListener('click', () => {
+        initAudio();
+        const btn = $('recordBtn');
+        if (state.isRecording && state.recorder) {
+          state.recorder.stop();
+          return;
+        }
+        const video = canvas.captureStream(60);
+        const audioTracks = state.mediaDest ? state.mediaDest.stream.getAudioTracks() : [];
+        state.recorder = new MediaRecorder(
+          new MediaStream([...video.getVideoTracks(), ...audioTracks]),
+          { mimeType: 'video/webm;codecs=vp8,opus', videoBitsPerSecond: 8_000_000 }
+        );
+        state.chunks = [];
+        state.recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) state.chunks.push(ev.data); };
+        state.recorder.onstop = () => {
+          state.isRecording = false;
+          btn.classList.remove('recording');
+          btn.textContent = 'Record & Download WebM';
+          const url = URL.createObjectURL(new Blob(state.chunks, { type: 'video/webm' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `corner-reflector-${Date.now()}.webm`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        };
+        state.isRecording = true;
+        btn.classList.add('recording');
+        btn.textContent = 'Stop & Save WebM';
+        startStage(0, true);
+        if (!state.running) togglePlay();
+        state.recorder.start(250);
+      });
+
+      // Unlock Web Audio on any user gesture
+      window.addEventListener('pointerdown', () => initAudio(), { passive: true });
+      window.addEventListener('keydown', () => initAudio(), { passive: true });
+
+      // Initialize
+      setConfig(DEFAULT_SETUP);
+      requestAnimationFrame(loop);
+
+      // ---- Resonance Loops Standard Automation API ----
+      window.__SIM_API__ = {
+        getDailyPresets: () => DAILY_PRESETS,
+        getDefaultSetup: () => DEFAULT_SETUP,
+        loadConfig: (payload) => {
+          initAudio();
+          setConfig(payload || DEFAULT_SETUP);
+        },
+        start: () => {
+          initAudio();
+          state.running = true;
+          $('play').textContent = 'Pause';
+          $('audioHint').classList.remove('visible');
+          syncBackingGain();
+        },
+        stepSeconds: (seconds) => {
+          const prev = state.running;
+          state.running = true;
+          const frames = Math.ceil(seconds * 60);
+          for (let i = 0; i < frames; i++) step(1 / 60);
+          render();
+          state.running = prev;
+        },
+        getState: () => ({
+          elapsed: state.elapsed,
+          bounceCount: state.bounceCount,
+          completed: state.completed,
+          winner: state.completed ? '40°-100° DONE' : `${Math.round(state.displayAngle)}°`,
+          returnedCount: state.returnedCount,
+          stageOutcome: state.stageOutcome,
+          activeRings: (state.config.sequence || DEFAULT_SEQUENCE).length,
+          ballCount: state.balls.length || state.config.ballCount
+        }),
+        dryRun: ({ seed, config, maxSeconds = 45 }) => {
+          const wasRunning = state.running;
+          state.running = false;
+          setConfig({ seed, title: '', config });
+          state.running = true;
+          const frames = Math.ceil(maxSeconds * 60);
+          for (let f = 0; f < frames; f++) {
+            step(1 / 60);
+            if (state.completed) break;
+          }
+          const result = {
+            elapsed: state.elapsed,
+            bounceCount: state.bounceCount,
+            completed: state.completed,
+            winner: state.completed ? '40°-100° DONE' : `${Math.round(state.displayAngle)}°`,
+            activeRings: (state.config.sequence || DEFAULT_SEQUENCE).length,
+            ballCount: state.config.ballCount
+          };
+          state.running = wasRunning;
+          setConfig(DEFAULT_SETUP);
+          return result;
+        },
+        startCapture: () => {
+          initAudio();
+          const video = canvas.captureStream(60);
+          const tracks = state.mediaDest ? state.mediaDest.stream.getAudioTracks() : [];
+          state.recorder = new MediaRecorder(
+            new MediaStream([...video.getVideoTracks(), ...tracks]),
+            { mimeType: 'video/webm;codecs=vp8,opus', videoBitsPerSecond: 8_000_000 }
+          );
+          state.chunks = [];
+          state.recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) state.chunks.push(ev.data); };
+          state.recorder.start(250);
+          state.running = true;
+          syncBackingGain();
+        },
+        stopCaptureBase64: () => new Promise((resolve) => {
+          if (!state.recorder || state.recorder.state === 'inactive') return resolve('');
+          state.recorder.onstop = async () => {
+            const bytes = new Uint8Array(await new Blob(state.chunks, { type: 'video/webm' }).arrayBuffer());
+            let binary = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+              binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            }
+            resolve(btoa(binary));
+          };
+          state.recorder.stop();
+          state.running = false;
+          syncBackingGain();
+        })
+      };
+    })();
+  </script>
+  <script src="../shared/controls-collapse.js"></script>
+</body>
+</html>

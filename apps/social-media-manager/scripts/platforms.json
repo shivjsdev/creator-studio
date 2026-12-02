@@ -1,0 +1,50 @@
+{
+  "youtube_shorts": {
+    "label": "YouTube Shorts",
+    "filename": "youtube_shorts.mp4",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "crf": 17,
+    "maxrate": "12M",
+    "bufsize": "24M",
+    "audioBitrate": "192k",
+    "audioRate": 48000
+  },
+  "instagram_reels": {
+    "label": "Instagram Reels",
+    "filename": "instagram_reels.mp4",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "videoBitrate": "5M",
+    "maxrate": "6M",
+    "bufsize": "10M",
+    "audioBitrate": "192k",
+    "audioRate": 48000
+  },
+  "tiktok": {
+    "label": "TikTok",
+    "filename": "tiktok.mp4",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "videoBitrate": "8M",
+    "maxrate": "10M",
+    "bufsize": "16M",
+    "audioBitrate": "192k",
+    "audioRate": 48000
+  },
+  "facebook_reels": {
+    "label": "Facebook Reels",
+    "filename": "facebook_reels.mp4",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60,
+    "videoBitrate": "6M",
+    "maxrate": "8M",
+    "bufsize": "16M",
+    "audioBitrate": "192k",
+    "audioRate": 48000
+  }
+}

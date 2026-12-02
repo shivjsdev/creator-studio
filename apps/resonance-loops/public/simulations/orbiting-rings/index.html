@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resonance Loops — Procedural Audiovisual Physics</title>
+  <style>
+    :root {
+      --bg: #08090d;
+      --panel: #11131b;
+      --panel-2: #181b26;
+      --border: #262b3d;
+      --text: #eef1f8;
+      --muted: #8b93a7;
+      --accent: #6ee7ff;
+      --accent-2: #a855f7;
+      --danger: #ff4d6d;
+      --success: #34d399;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 13px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Left/Center 9:16 Viewport Stage */
+    .stage-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      background: radial-gradient(circle at 50% 40%, #141827 0%, #07080c 75%);
+    }
+
+    .phone-frame {
+      position: relative;
+      height: min(92vh, 880px);
+      aspect-ratio: 9 / 16;
+      max-width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #05060a;
+      border: 2px solid #262c40;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75), 0 0 40px rgba(110, 231, 255, 0.08);
+      cursor: pointer;
+    }
+
+    canvas#simCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .audio-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 18, 28, 0.85);
+      border: 1px solid rgba(110, 231, 255, 0.3);
+      color: var(--accent);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+    }
+    .audio-hint.visible { opacity: 1; }
+
+    .sidebar-toggle {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 40;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* Right Control Sidebar */
+    .sidebar {
+      width: 390px;
+      max-width: 100vw;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .group {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button {
+      background: #222738;
+      color: var(--text);
+      border: 1px solid #323952;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    button:hover { background: #2b3248; border-color: #465072; }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.record {
+      background: linear-gradient(135deg, #e11d48, #9333ea);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.recording {
+      background: var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .control-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--accent);
+      font-size: 11px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      background: #0f121b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 54px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 0;
+    }
+    .toggle-row label {
+      font-size: 12px;
+      cursor: pointer;
+    }
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .cta-box {
+      background: #0d1018;
+      border: 1px dashed #334155;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .cta-box strong { color: var(--text); }
+
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      .stage-area { padding: 12px; }
+      .phone-frame { height: 74vh; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .sidebar.collapsed { display: none; }
+      .sidebar-toggle { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <button class="sidebar-toggle" id="sidebarToggle">Controls</button>
+
+  <div class="app-shell">
+    <main class="stage-area">
+      <div class="phone-frame" id="canvasWrapper" title="Click to Play / Pause & Unlock Audio">
+        <canvas id="simCanvas" width="1080" height="1920"></canvas>
+        <div class="audio-hint visible" id="audioHint">Click anywhere or press Play to start audio</div>
+      </div>
+    </main>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div>
+          <a href="../../index.html" style="display:inline-block;font-size:11px;color:var(--accent);text-decoration:none;margin-bottom:3px;">&larr; All Simulations</a>
+          <h1>Resonance Loops</h1>
+        </div>
+        <span>@resonanceloops</span>
+      </div>
+
+      <!-- 1. Playback & Presets -->
+      <section class="group">
+        <div class="group-title">Playback &amp; Daily Presets</div>
+        <div class="btn-row">
+          <button id="playPauseBtn" class="primary">Play</button>
+          <button id="resetBtn">Reset</button>
+          <button id="randomSeedBtn">Randomize</button>
+        </div>
+        <button id="recordBtn" class="record">Record &amp; Download WebM/MP4</button>
+
+        <div class="control">
+          <div class="control-head"><span>Quick Preset</span></div>
+          <select id="quickPresetSelect">
+            <option value="viral4">Viral 4-Ring Multiplier</option>
+            <option value="hexagon">Hypnotic Hexagon Escape</option>
+            <option value="chaotic">Chaotic Gravity Well</option>
+          </select>
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>30-Day Content Schedule</span></div>
+          <select id="dailyPresetSelect"></select>
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Hook Title (Top 15% Canvas)</span></div>
+          <input type="text" id="hookTitleInput" placeholder="Every bounce plays the next note..." />
+        </div>
+
+        <div class="toggle-row">
+          <label for="showHookToggle">Burn Hook Text into Canvas</label>
+          <input type="checkbox" id="showHookToggle" checked />
+        </div>
+
+        <div class="cta-box" id="ctaBox">
+          <strong>Comment CTA:</strong> <span id="ctaText">Select a day preset to view its comment prompt.</span>
+        </div>
+      </section>
+
+      <!-- 2. Geometry Levers -->
+      <section class="group">
+        <div class="group-title">Geometry Levers</div>
+
+        <div class="control">
+          <div class="control-head"><span>Shape Type</span></div>
+          <select id="shapeSelect">
+            <option value="circle">Circle</option>
+            <option value="triangle">Triangle (3 sides)</option>
+            <option value="square">Square (4 sides)</option>
+            <option value="pentagon">Pentagon (5 sides)</option>
+            <option value="hexagon">Hexagon (6 sides)</option>
+            <option value="octagon">Octagon (8 sides)</option>
+          </select>
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Number of Rings</span><span class="control-val" id="ringCountVal">4</span></div>
+          <input type="range" id="ringCount" min="1" max="10" step="1" value="4" />
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Gaps per Shape</span><span class="control-val" id="gapsPerRingVal">1</span></div>
+          <input type="range" id="gapsPerRing" min="0" max="4" step="1" value="1" />
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Gap Size</span><span class="control-val" id="gapSizeVal">48°</span></div>
+          <input type="range" id="gapSize" min="0" max="120" step="1" value="48" />
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Rotation Speed</span><span class="control-val" id="rotSpeedVal">0.90 rad/s</span></div>
+          <input type="range" id="rotSpeed" min="-3.0" max="3.0" step="0.05" value="0.9" />
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Ring Break Mode</span></div>
+          <select id="breakMode">
+            <option value="escape">Escape through Gap</option>
+            <option value="hits">Break on Hits (HP)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- 3. Ball & Physics Levers -->
+      <section class="group">
+        <div class="group-title">Ball &amp; Physics Levers</div>
+
+        <div class="control">
+          <div class="control-head"><span>Initial Ball Count</span><span class="control-val" id="ballCountVal">1</span></div>
+          <input type="range" id="ballCount" min="1" max="15" step="1" value="1" />
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Spawn Multiplier on Break</span><span class="control-val" id="multiplierVal">3x</span></div>
+          <input type="range" id="multiplier" min="1" max="4" step="1" value="3" />
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Ball Radius</span><span class="control-val" id="ballRadiusVal">14px</span></div>
+          <input type="range" id="ballRadius" min="4" max="24" step="1" value="14" />
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Gravity</span><span class="control-val" id="gravityVal">680 px/s²</span></div>
+          <input type="range" id="gravity" min="-500" max="1500" step="20" value="680" />
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Bounciness (Restitution)</span><span class="control-val" id="restitutionVal">1.01</span></div>
+          <input type="range" id="restitution" min="0.80" max="1.15" step="0.01" value="1.01" />
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Motion Tail Length</span><span class="control-val" id="tailLengthVal">28 frames</span></div>
+          <input type="range" id="tailLength" min="0" max="60" step="1" value="28" />
+        </div>
+
+        <div class="toggle-row">
+          <label for="bounceWebToggle">Bounce Web Lines</label>
+          <input type="checkbox" id="bounceWebToggle" />
+        </div>
+      </section>
+
+      <!-- 4. Audio & Visual Polish Levers -->
+      <section class="group">
+        <div class="group-title">Audio &amp; Visual Polish</div>
+
+        <div class="control">
+          <div class="control-head"><span>Melody / Scale Preset</span></div>
+          <select id="scaleSelect">
+            <option value="pentatonic_major">Pentatonic Major</option>
+            <option value="harmonic_minor">Harmonic Minor</option>
+            <option value="cyberpunk_synthwave">Cyberpunk Synthwave</option>
+            <option value="interstellar">Interstellar Arpeggio</option>
+            <option value="calm_piano">Calm Piano Arpeggio</option>
+            <option value="lofi_chords">Lo-Fi Chord Loop</option>
+            <option value="lullaby">Peaceful Lullaby</option>
+            <option value="random_walk">Custom Random Walk</option>
+          </select>
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Instrument Tone</span></div>
+          <select id="instrumentSelect">
+            <option value="marimba">Marimba / Pluck</option>
+            <option value="chiptune">8-Bit Chiptune</option>
+            <option value="glass_bell">Glass Bell (FM)</option>
+            <option value="warm_synth">Warm Synth Pad</option>
+            <option value="harp">Harp</option>
+            <option value="kalimba">Kalimba</option>
+            <option value="celesta">Celesta</option>
+            <option value="rhodes">Rhodes Electric Piano</option>
+            <option value="cello">Warm Cello</option>
+            <option value="music_box">Music Box</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <label for="layeringToggle">Progressive Audio Layering</label>
+          <input type="checkbox" id="layeringToggle" checked />
+        </div>
+
+        <div class="control">
+          <div class="control-head"><span>Color Palette</span></div>
+          <select id="paletteSelect">
+            <option value="cyberpunk">Neon Cyberpunk</option>
+            <option value="sunset">Pastel Sunset</option>
+            <option value="monochrome">Monochrome White</option>
+            <option value="matrix">Matrix Green</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <label for="particlesToggle">Impact Particle Burst</label>
+          <input type="checkbox" id="particlesToggle" checked />
+        </div>
+      </section>
+
+      <!-- 5. Seed JSON State -->
+      <section class="group">
+        <div class="group-title">Seed &amp; Remix State (JSON)</div>
+        <div class="control">
+          <div class="control-head"><span>Seed</span><span class="control-val" id="seedVal">1001</span></div>
+          <textarea id="seedJsonInput" spellcheck="false"></textarea>
+        </div>
+        <div class="btn-row-2">
+          <button id="exportJsonBtn">Copy State JSON</button>
+          <button id="importJsonBtn">Load State JSON</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Seeded PRNG (Mulberry32)
+    // =========================================================================
+    class SeededRNG {
+      constructor(seed = 1001) {
+        this.seed = (Number(seed) >>> 0) || 1001;
+        this.state = this.seed;
+      }
+      next() {
+        let t = (this.state += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+      range(min, max) {
+        return min + this.next() * (max - min);
+      }
+      int(min, max) {
+        return Math.floor(this.range(min, max + 1));
+      }
+    }
+
+    // =========================================================================
+    // 2. Palettes, Scales & Daily Presets
+    // =========================================================================
+    const PALETTES = {
+      cyberpunk: {
+        bgTop: '#070812',
+        bgBottom: '#110a1f',
+        rings: ['#00f5d4', '#00bbf9', '#9b5de5', '#f15bb5', '#fee440'],
+        balls: ['#00f5d4', '#ff2a85', '#fee440', '#00bbf9', '#a855f7'],
+        text: '#f8fafc',
+        accent: '#00f5d4'
+      },
+      sunset: {
+        bgTop: '#140c1c',
+        bgBottom: '#24122b',
+        rings: ['#ff9a9e', '#fecfef', '#f6d365', '#fda085', '#fbc2eb'],
+        balls: ['#ffd166', '#ff6b6b', '#a8dadc', '#f4a261', '#e76f51'],
+        text: '#fff5f5',
+        accent: '#fda085'
+      },
+      monochrome: {
+        bgTop: '#050507',
+        bgBottom: '#101014',
+        rings: ['#ffffff', '#d4d4d8', '#a1a1aa', '#71717a', '#e4e4e7'],
+        balls: ['#ffffff', '#d4d4d8', '#a1a1aa', '#f4f4f5', '#e4e4e7'],
+        text: '#ffffff',
+        accent: '#e4e4e7'
+      },
+      matrix: {
+        bgTop: '#030b05',
+        bgBottom: '#07190b',
+        rings: ['#00ff66', '#10b981', '#34d399', '#059669', '#6ee7b7'],
+        balls: ['#4ade80', '#22c55e', '#86efac', '#10b981', '#bbf7d0'],
+        text: '#dcfce7',
+        accent: '#00ff66'
+      }
+    };
+
+    const SCALES = {
+      // Blissful, consonant melodic motifs (Fmaj7 -> G6 -> Em7 -> Am9 & lush pentatonics)
+      pentatonic_major: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25, 587.33, 523.25, 392.00, 440.00, 523.25, 659.25, 783.99, 659.25, 523.25, 440.00],
+      harmonic_minor: [220.00, 261.63, 329.63, 349.23, 440.00, 523.25, 493.88, 440.00, 349.23, 329.63, 293.66, 329.63, 440.00, 523.25, 659.25, 523.25],
+      cyberpunk_synthwave: [174.61, 220.00, 261.63, 349.23, 329.63, 261.63, 220.00, 196.00, 246.94, 293.66, 392.00, 440.00, 392.00, 293.66, 246.94, 220.00],
+      interstellar: [220.00, 329.63, 440.00, 329.63, 246.94, 329.63, 493.88, 329.63, 261.63, 329.63, 523.25, 329.63, 293.66, 440.00, 587.33, 440.00],
+      calm_piano: [261.63, 329.63, 392.00, 493.88, 587.33, 493.88, 392.00, 329.63, 220.00, 261.63, 329.63, 440.00, 523.25, 440.00, 329.63, 261.63],
+      lofi_chords: [196.00, 246.94, 293.66, 369.99, 440.00, 369.99, 293.66, 246.94, 220.00, 261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 261.63],
+      lullaby: [392.00, 440.00, 493.88, 523.25, 659.25, 587.33, 523.25, 493.88, 392.00, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63],
+      random_walk: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99]
+    };
+
+    const DAILY_PRESETS = [
+      {
+        day: 1,
+        slug: 'classic-4-ring-multiplier',
+        name: 'Day 01: Classic 4-Ring Multiplier',
+        title: 'Every bounce plays the next note. Can it break all 4 rings?',
+        cta: 'Which ring had the best sound: 1, 2, 3, or 4?',
+        targetDuration: 35,
+        config: { shape: 'circle', ringCount: 4, gapsPerRing: 1, gapSize: 46, rotSpeed: 0.9, breakMode: 'escape', ballCount: 1, multiplier: 3, ballRadius: 14, gravity: 700, restitution: 1.01, tailLength: 26, bounceWeb: false, scale: 'pentatonic_major', instrument: 'marimba', layering: true, palette: 'cyberpunk', particles: true }
+      },
+      {
+        day: 2,
+        slug: 'spinning-hexagon-escape',
+        name: 'Day 02: Spinning Hexagon Escape',
+        title: 'Can 1 ball escape 5 spinning hexagons before the song ends?',
+        cta: 'At what second did you think it was going to get stuck?',
+        targetDuration: 40,
+        config: { shape: 'hexagon', ringCount: 5, gapsPerRing: 1, gapSize: 34, rotSpeed: 1.15, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 13, gravity: 640, restitution: 1.02, tailLength: 30, bounceWeb: false, scale: 'interstellar', instrument: 'harp', layering: true, palette: 'cyberpunk', particles: true }
+      },
+      {
+        day: 3,
+        slug: '2-ball-duel-red-vs-cyan',
+        name: 'Day 03: 2-Ball Duel (Red vs. Cyan)',
+        title: 'Red vs. Cyan: Which ball escapes the rotating maze first?',
+        cta: 'Drop "RED" or "CYAN" before the 3-second mark!',
+        targetDuration: 35,
+        config: { shape: 'square', ringCount: 3, gapsPerRing: 1, gapSize: 44, rotSpeed: 1.1, breakMode: 'escape', ballCount: 2, multiplier: 1, ballRadius: 14, gravity: 650, restitution: 1.01, tailLength: 24, bounceWeb: false, scale: 'cyberpunk_synthwave', instrument: 'warm_synth', layering: true, palette: 'cyberpunk', particles: true, specialMode: 'duel' }
+      },
+      {
+        day: 4,
+        slug: 'zero-gravity-web-weaver',
+        name: 'Day 04: Zero-Gravity Web Weaver',
+        title: 'Watching 2 balls weave a sacred geometry web to peaceful bells',
+        cta: 'What shape do you see at the end—a star or a flower?',
+        targetDuration: 28,
+        config: { shape: 'octagon', ringCount: 1, gapsPerRing: 0, gapSize: 0, rotSpeed: 0.25, breakMode: 'hits', ringHp: 40, ballCount: 2, multiplier: 1, ballRadius: 11, gravity: 0, restitution: 1.0, tailLength: 42, bounceWeb: true, scale: 'pentatonic_major', instrument: 'glass_bell', layering: false, palette: 'sunset', particles: true }
+      },
+      {
+        day: 5,
+        slug: 'shrinking-triangle-trap',
+        name: 'Day 05: Shrinking Triangle Trap',
+        title: 'Opposite-spinning triangles create the most relaxing melody',
+        cta: 'Rate this melody from 1 to 10 for stress relief.',
+        targetDuration: 35,
+        config: { shape: 'triangle', ringCount: 3, gapsPerRing: 2, gapSize: 42, rotSpeed: 0.85, breakMode: 'escape', ballCount: 1, multiplier: 2, ballRadius: 12, gravity: 580, restitution: 1.0, tailLength: 32, bounceWeb: false, scale: 'calm_piano', instrument: 'rhodes', layering: true, palette: 'sunset', particles: true, specialMode: 'alternating_spin' }
+      },
+      {
+        day: 6,
+        slug: 'acceleration-overdrive',
+        name: 'Day 06: Acceleration Overdrive',
+        title: 'The ball speeds up 4% every bounce. Can it survive 6 rings?',
+        cta: 'Did the ending feel satisfying or chaotic?',
+        targetDuration: 35,
+        config: { shape: 'circle', ringCount: 6, gapsPerRing: 1, gapSize: 38, rotSpeed: 1.3, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 12, gravity: 620, restitution: 1.04, tailLength: 24, bounceWeb: false, scale: 'cyberpunk_synthwave', instrument: 'kalimba', layering: true, palette: 'cyberpunk', particles: true }
+      },
+      {
+        day: 7,
+        slug: 'sunday-long-loop-60s',
+        name: 'Day 07: Sunday Long-Loop (60s)',
+        title: '60 seconds of pure peace: Watch the rings dissolve one by one',
+        cta: 'Where in the world are you watching this from?',
+        targetDuration: 60,
+        config: { shape: 'circle', ringCount: 8, gapsPerRing: 1, gapSize: 36, rotSpeed: 0.55, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 12, gravity: 480, restitution: 1.0, tailLength: 52, bounceWeb: false, scale: 'calm_piano', instrument: 'harp', layering: true, palette: 'sunset', particles: true }
+      },
+      {
+        day: 8,
+        slug: 'pentagon-pinball',
+        name: 'Day 08: Pentagon Pinball',
+        title: '3 balls vs. 4 pentagons—listen to the chord progression unlock',
+        cta: 'Which instrument should I code next: Flute, Cello, or Music Box?',
+        targetDuration: 35,
+        config: { shape: 'pentagon', ringCount: 4, gapsPerRing: 1, gapSize: 44, rotSpeed: 0.95, breakMode: 'escape', ballCount: 3, multiplier: 2, ballRadius: 11, gravity: 660, restitution: 1.01, tailLength: 22, bounceWeb: false, scale: 'interstellar', instrument: 'warm_synth', layering: true, palette: 'cyberpunk', particles: true }
+      },
+      {
+        day: 9,
+        slug: 'tiny-gap-challenge',
+        name: 'Day 09: Tiny Gap Challenge',
+        title: 'Only an 18-degree exit. How many bounces does it take to escape?',
+        cta: 'Guess the exact bounce count before looking at the counter!',
+        targetDuration: 35,
+        config: { shape: 'circle', ringCount: 1, gapsPerRing: 1, gapSize: 18, rotSpeed: 2.1, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 13, gravity: 720, restitution: 1.01, tailLength: 36, bounceWeb: false, scale: 'lullaby', instrument: 'celesta', layering: false, palette: 'monochrome', particles: true }
+      },
+      {
+        day: 10,
+        slug: '3-color-territory-race',
+        name: 'Day 10: 3-Color Territory Race',
+        title: 'Gold vs. Teal vs. Violet: Which color breaks the final ring?',
+        cta: 'If your color won, claim your win in the comments!',
+        targetDuration: 38,
+        config: { shape: 'circle', ringCount: 5, gapsPerRing: 1, gapSize: 40, rotSpeed: 1.0, breakMode: 'escape', ballCount: 3, multiplier: 1, ballRadius: 13, gravity: 680, restitution: 1.01, tailLength: 24, bounceWeb: false, scale: 'pentatonic_major', instrument: 'marimba', layering: true, palette: 'cyberpunk', particles: true, specialMode: 'territory' }
+      },
+      {
+        day: 11,
+        slug: 'pendulum-twin-harmony',
+        name: 'Day 11: Pendulum Twin Harmony',
+        title: 'Two balls dropped 1mm apart—watch chaos slowly take over',
+        cta: 'When did you notice the two balls go out of sync?',
+        targetDuration: 32,
+        config: { shape: 'circle', ringCount: 1, gapsPerRing: 0, gapSize: 0, rotSpeed: 0, breakMode: 'hits', ringHp: 60, ballCount: 2, multiplier: 1, ballRadius: 13, gravity: 840, restitution: 1.0, tailLength: 36, bounceWeb: false, scale: 'calm_piano', instrument: 'rhodes', layering: false, palette: 'sunset', particles: true, specialMode: 'pendulum' }
+      },
+      {
+        day: 12,
+        slug: 'inverted-gravity-float',
+        name: 'Day 12: Inverted Gravity Float',
+        title: 'What happens when you flip gravity upside down in a music loop?',
+        cta: 'Does upward gravity feel weird or strangely calming?',
+        targetDuration: 35,
+        config: { shape: 'triangle', ringCount: 4, gapsPerRing: 1, gapSize: 52, rotSpeed: 0.75, breakMode: 'escape', ballCount: 2, multiplier: 2, ballRadius: 12, gravity: -400, restitution: 1.01, tailLength: 34, bounceWeb: false, scale: 'harmonic_minor', instrument: 'glass_bell', layering: true, palette: 'matrix', particles: true }
+      },
+      {
+        day: 13,
+        slug: 'the-27-ball-finale',
+        name: 'Day 13: The 27-Ball Finale',
+        title: '1 ball becomes 27 balls—wait for the bass drop on the last ring',
+        cta: 'Headphones check: Could you feel that final ring break?',
+        targetDuration: 35,
+        config: { shape: 'circle', ringCount: 3, gapsPerRing: 0, gapSize: 0, rotSpeed: 0.6, breakMode: 'hits', ringHp: 12, ballCount: 1, multiplier: 3, ballRadius: 11, gravity: 740, restitution: 1.01, tailLength: 18, bounceWeb: false, scale: 'cyberpunk_synthwave', instrument: 'warm_synth', layering: true, palette: 'cyberpunk', particles: true }
+      },
+      {
+        day: 14,
+        slug: 'rotating-square-tunnel',
+        name: 'Day 14: Rotating Square Tunnel',
+        title: 'A wave of rotating squares playing a chill lo-fi chord loop',
+        cta: 'What song does this melody remind you of?',
+        targetDuration: 40,
+        config: { shape: 'square', ringCount: 6, gapsPerRing: 1, gapSize: 40, rotSpeed: 0.7, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 12, gravity: 560, restitution: 1.01, tailLength: 32, bounceWeb: false, scale: 'lofi_chords', instrument: 'rhodes', layering: true, palette: 'sunset', particles: true, specialMode: 'wave_offset' }
+      },
+      {
+        day: 15,
+        slug: 'halfway-shape-gauntlet',
+        name: 'Day 15: Halfway Check — Shape Vote',
+        title: 'Escaping 4 different shapes in one continuous melody',
+        cta: 'Which shape is hardest to escape: Triangle or Square?',
+        targetDuration: 38,
+        config: { shape: 'circle', ringCount: 4, gapsPerRing: 1, gapSize: 44, rotSpeed: 0.9, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 13, gravity: 650, restitution: 1.01, tailLength: 28, bounceWeb: false, scale: 'pentatonic_major', instrument: 'marimba', layering: true, palette: 'cyberpunk', particles: true, shapeSequence: ['circle', 'triangle', 'square', 'hexagon'] }
+      },
+      {
+        day: 16,
+        slug: 'no-gap-endurance',
+        name: 'Day 16: No-Gap Endurance',
+        title: '60 hits to break all 3 rings—every bounce builds the lullaby',
+        cta: 'Save this for tonight—would you fall asleep to this?',
+        targetDuration: 36,
+        config: { shape: 'circle', ringCount: 3, gapsPerRing: 0, gapSize: 0, rotSpeed: 0.4, breakMode: 'hits', ringHp: 20, ballCount: 1, multiplier: 1, ballRadius: 14, gravity: 620, restitution: 1.01, tailLength: 38, bounceWeb: false, scale: 'lullaby', instrument: 'music_box', layering: true, palette: 'sunset', particles: true }
+      },
+      {
+        day: 17,
+        slug: 'double-gap-dilemma',
+        name: 'Day 17: Double-Gap Dilemma',
+        title: 'Two exits on every ring, yet it still refuses to leave',
+        cta: 'Why is watching a ball miss a giant gap so frustrating?',
+        targetDuration: 35,
+        config: { shape: 'circle', ringCount: 4, gapsPerRing: 2, gapSize: 38, rotSpeed: 2.2, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 13, gravity: 680, restitution: 1.01, tailLength: 30, bounceWeb: false, scale: 'interstellar', instrument: 'glass_bell', layering: true, palette: 'cyberpunk', particles: true }
+      },
+      {
+        day: 18,
+        slug: '4-corner-chaos',
+        name: 'Day 18: 4-Corner Chaos',
+        title: '4 balls trapped in a spinning square painting neon geometry',
+        cta: 'Pause at the end and tell me what pattern you got!',
+        targetDuration: 28,
+        config: { shape: 'square', ringCount: 1, gapsPerRing: 0, gapSize: 0, rotSpeed: 0.85, breakMode: 'hits', ringHp: 64, ballCount: 4, multiplier: 1, ballRadius: 11, gravity: 240, restitution: 1.0, tailLength: 36, bounceWeb: true, scale: 'cyberpunk_synthwave', instrument: 'chiptune', layering: false, palette: 'cyberpunk', particles: true, specialMode: 'corners' }
+      },
+      {
+        day: 19,
+        slug: 'giant-vs-tiny-ball',
+        name: 'Day 19: Giant vs. Tiny Ball',
+        title: 'Big slow ball vs. Tiny fast ball—which one clears the rings?',
+        cta: 'Team Big Ball or Team Tiny Ball?',
+        targetDuration: 36,
+        config: { shape: 'pentagon', ringCount: 4, gapsPerRing: 1, gapSize: 48, rotSpeed: 0.9, breakMode: 'escape', ballCount: 2, multiplier: 1, ballRadius: 14, gravity: 660, restitution: 1.01, tailLength: 26, bounceWeb: false, scale: 'pentatonic_major', instrument: 'kalimba', layering: true, palette: 'matrix', particles: true, specialMode: 'giant_tiny' }
+      },
+      {
+        day: 20,
+        slug: 'fibonacci-ring-sizes',
+        name: 'Day 20: Fibonacci Ring Sizes',
+        title: 'Golden ratio rings + harmonic minor scale = instant calm',
+        cta: 'Have you ever heard a scale sound this emotional?',
+        targetDuration: 40,
+        config: { shape: 'circle', ringCount: 6, gapsPerRing: 1, gapSize: 40, rotSpeed: 0.65, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 11, gravity: 540, restitution: 1.01, tailLength: 42, bounceWeb: false, scale: 'harmonic_minor', instrument: 'harp', layering: true, palette: 'sunset', particles: true, specialMode: 'fibonacci' }
+      },
+      {
+        day: 21,
+        slug: 'sunday-long-loop-10-rings',
+        name: 'Day 21: Sunday Long-Loop (60s)',
+        title: '1 minute of hypnotic geometry to quiet a busy mind',
+        cta: 'What’s one thing on your mind right now? Let it go here.',
+        targetDuration: 60,
+        config: { shape: 'circle', ringCount: 10, gapsPerRing: 1, gapSize: 34, rotSpeed: 0.5, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 10, gravity: 460, restitution: 1.0, tailLength: 58, bounceWeb: false, scale: 'interstellar', instrument: 'warm_synth', layering: true, palette: 'monochrome', particles: true }
+      },
+      {
+        day: 22,
+        slug: 'reverse-spin-trap',
+        name: 'Day 22: Reverse-Spin Trap',
+        title: 'Clockwise vs. Counter-clockwise rings—pure visual hypnosis',
+        cta: 'Did this make your eyes cross or relax?',
+        targetDuration: 36,
+        config: { shape: 'hexagon', ringCount: 5, gapsPerRing: 2, gapSize: 36, rotSpeed: 1.1, breakMode: 'escape', ballCount: 2, multiplier: 1, ballRadius: 11, gravity: 560, restitution: 1.01, tailLength: 30, bounceWeb: false, scale: 'lofi_chords', instrument: 'celesta', layering: true, palette: 'cyberpunk', particles: true, specialMode: 'alternating_spin' }
+      },
+      {
+        day: 23,
+        slug: '1-bounce-speedrun',
+        name: 'Day 23: 1-Bounce-Per-Ring Speedrun',
+        title: 'Can a single drop clear 5 rings in under 15 seconds?',
+        cta: 'How many tries do you think it took to get this seed?',
+        targetDuration: 20,
+        config: { shape: 'circle', ringCount: 5, gapsPerRing: 1, gapSize: 82, rotSpeed: 1.4, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 13, gravity: 1180, restitution: 1.02, tailLength: 22, bounceWeb: false, scale: 'pentatonic_major', instrument: 'marimba', layering: true, palette: 'matrix', particles: true }
+      },
+      {
+        day: 24,
+        slug: 'octagon-symphony',
+        name: 'Day 24: Octagon Symphony',
+        title: '8 sides, 5 rings, and 3 harmony layers unlocking live',
+        cta: 'Which layer made the track come alive: Bass or Chimes?',
+        targetDuration: 38,
+        config: { shape: 'octagon', ringCount: 5, gapsPerRing: 1, gapSize: 38, rotSpeed: 0.85, breakMode: 'escape', ballCount: 3, multiplier: 1, ballRadius: 11, gravity: 600, restitution: 1.01, tailLength: 28, bounceWeb: false, scale: 'interstellar', instrument: 'harp', layering: true, palette: 'cyberpunk', particles: true }
+      },
+      {
+        day: 25,
+        slug: 'ghost-trail-spiral',
+        name: 'Day 25: Ghost Trail Spiral',
+        title: 'Look at the spiral ribbon this ball leaves behind',
+        cta: 'What color combination should I use for tomorrow’s video?',
+        targetDuration: 34,
+        config: { shape: 'circle', ringCount: 4, gapsPerRing: 1, gapSize: 34, rotSpeed: 1.35, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 13, gravity: 520, restitution: 1.01, tailLength: 60, bounceWeb: false, scale: 'calm_piano', instrument: 'glass_bell', layering: true, palette: 'sunset', particles: true }
+      },
+      {
+        day: 26,
+        slug: 'the-impossible-triangle',
+        name: 'Day 26: The Impossible Triangle',
+        title: 'Why is escaping a spinning triangle 10x harder than a circle?',
+        cta: 'Be honest—did you flinch when it missed the corner gap?',
+        targetDuration: 36,
+        config: { shape: 'triangle', ringCount: 1, gapsPerRing: 1, gapSize: 28, rotSpeed: 1.55, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 13, gravity: 700, restitution: 1.01, tailLength: 32, bounceWeb: false, scale: 'harmonic_minor', instrument: 'kalimba', layering: false, palette: 'cyberpunk', particles: true }
+      },
+      {
+        day: 27,
+        slug: '5-ball-choir',
+        name: 'Day 27: 5-Ball Choir',
+        title: '5 balls, 5 notes—every bounce strums a peaceful harp chord',
+        cta: 'Which number ball (1 to 5) escaped last?',
+        targetDuration: 35,
+        config: { shape: 'circle', ringCount: 4, gapsPerRing: 1, gapSize: 42, rotSpeed: 0.75, breakMode: 'escape', ballCount: 5, multiplier: 1, ballRadius: 10, gravity: 540, restitution: 1.0, tailLength: 24, bounceWeb: false, scale: 'calm_piano', instrument: 'harp', layering: true, palette: 'sunset', particles: true, specialMode: 'choir' }
+      },
+      {
+        day: 28,
+        slug: 'micro-gravity-drift',
+        name: 'Day 28: Micro-Gravity Drift',
+        title: 'Slow-motion low-gravity physics with warm cello notes',
+        cta: 'Faster or slower physics—which one do you prefer?',
+        targetDuration: 42,
+        config: { shape: 'hexagon', ringCount: 4, gapsPerRing: 1, gapSize: 42, rotSpeed: 0.45, breakMode: 'escape', ballCount: 2, multiplier: 1, ballRadius: 13, gravity: 120, restitution: 1.0, tailLength: 48, bounceWeb: false, scale: 'harmonic_minor', instrument: 'cello', layering: true, palette: 'monochrome', particles: true }
+      },
+      {
+        day: 29,
+        slug: 'all-shapes-gauntlet',
+        name: 'Day 29: All-Shapes Gauntlet',
+        title: '6 shapes, 1 melody—can the ball survive the full gauntlet?',
+        cta: 'Which shape looks coolest when it shatters?',
+        targetDuration: 42,
+        config: { shape: 'circle', ringCount: 6, gapsPerRing: 1, gapSize: 40, rotSpeed: 0.9, breakMode: 'escape', ballCount: 1, multiplier: 1, ballRadius: 11, gravity: 640, restitution: 1.01, tailLength: 30, bounceWeb: false, scale: 'cyberpunk_synthwave', instrument: 'marimba', layering: true, palette: 'cyberpunk', particles: true, shapeSequence: ['circle', 'triangle', 'square', 'pentagon', 'hexagon', 'octagon'] }
+      },
+      {
+        day: 30,
+        slug: 'viewer-choice-finale',
+        name: 'Day 30: Viewer Choice Finale',
+        title: 'You asked for this combo—30 days of procedural music physics',
+        cta: 'What rule or lever should I code into the simulator for Month 2?',
+        targetDuration: 40,
+        config: { shape: 'hexagon', ringCount: 5, gapsPerRing: 1, gapSize: 42, rotSpeed: 1.0, breakMode: 'escape', ballCount: 3, multiplier: 2, ballRadius: 11, gravity: 660, restitution: 1.01, tailLength: 32, bounceWeb: false, scale: 'interstellar', instrument: 'warm_synth', layering: true, palette: 'cyberpunk', particles: true }
+      }
+    ];
+
+    const QUICK_PRESETS = {
+      viral4: DAILY_PRESETS[0].config,
+      hexagon: DAILY_PRESETS[1].config,
+      chaotic: { shape: 'octagon', ringCount: 5, gapsPerRing: 2, gapSize: 36, rotSpeed: 1.8, breakMode: 'escape', ballCount: 4, multiplier: 3, ballRadius: 10, gravity: 1100, restitution: 1.05, tailLength: 24, bounceWeb: true, scale: 'cyberpunk_synthwave', instrument: 'chiptune', layering: true, palette: 'matrix', particles: true }
+    };
+
+    // =========================================================================
+    // 3. Web Audio Procedural Synthesizer (AudioEngine) — Blissful Ambient Engine
+    // =========================================================================
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.compressor = null;
+        this.convolver = null;
+        this.mediaDest = null;
+        this.seqIndex = 0;
+        this.lastNoteTime = 0;
+        this.activeVoices = 0;
+        this.maxVoices = 20;
+      }
+
+      init() {
+        if (this.ctx) {
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        this.compressor = this.ctx.createDynamicsCompressor();
+        this.compressor.threshold.setValueAtTime(-18, this.ctx.currentTime);
+        this.compressor.knee.setValueAtTime(22, this.ctx.currentTime);
+        this.compressor.ratio.setValueAtTime(4, this.ctx.currentTime);
+        this.compressor.attack.setValueAtTime(0.01, this.ctx.currentTime);
+        this.compressor.release.setValueAtTime(0.25, this.ctx.currentTime);
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.setValueAtTime(0.8, this.ctx.currentTime);
+
+        // Warm low-passed Reverb (2.8s silky tail)
+        this.convolver = this.ctx.createConvolver();
+        this.convolver.buffer = this._createReverbImpulse(2.8, 2.4);
+        this.reverbFilter = this.ctx.createBiquadFilter();
+        this.reverbFilter.type = 'lowpass';
+        this.reverbFilter.frequency.setValueAtTime(2800, this.ctx.currentTime);
+        this.reverbWet = this.ctx.createGain();
+        this.reverbWet.gain.setValueAtTime(0.42, this.ctx.currentTime);
+
+        // Gentle stereo-like echo delay (0.28s)
+        this.delay = this.ctx.createDelay(1.0);
+        this.delay.delayTime.setValueAtTime(0.28, this.ctx.currentTime);
+        this.delayFeedback = this.ctx.createGain();
+        this.delayFeedback.gain.setValueAtTime(0.28, this.ctx.currentTime);
+        this.delayFilter = this.ctx.createBiquadFilter();
+        this.delayFilter.type = 'lowpass';
+        this.delayFilter.frequency.setValueAtTime(1800, this.ctx.currentTime);
+        this.delayWet = this.ctx.createGain();
+        this.delayWet.gain.setValueAtTime(0.22, this.ctx.currentTime);
+
+        this.compressor.connect(this.masterGain);
+
+        this.compressor.connect(this.reverbFilter);
+        this.reverbFilter.connect(this.convolver);
+        this.convolver.connect(this.reverbWet);
+        this.reverbWet.connect(this.masterGain);
+
+        this.compressor.connect(this.delay);
+        this.delay.connect(this.delayFilter);
+        this.delayFilter.connect(this.delayWet);
+        this.delayWet.connect(this.masterGain);
+        this.delayFilter.connect(this.delayFeedback);
+        this.delayFeedback.connect(this.delay);
+
+        this.masterGain.connect(this.ctx.destination);
+        this.mediaDest = this.ctx.createMediaStreamDestination();
+        this.masterGain.connect(this.mediaDest);
+      }
+
+      _createReverbImpulse(duration, decay) {
+        const rate = this.ctx.sampleRate;
+        const length = Math.floor(rate * duration);
+        const impulse = this.ctx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          let lp = 0;
+          for (let i = 0; i < length; i++) {
+            const env = Math.pow(1 - i / length, decay) * Math.min(1, i / (rate * 0.02));
+            const white = Math.random() * 2 - 1;
+            lp = lp * 0.65 + white * 0.35; // warm smoothed impulse
+            data[i] = lp * env;
+          }
+        }
+        return impulse;
+      }
+
+      resetSequence() {
+        this.seqIndex = 0;
+      }
+
+      playBounce(config, ringIndex, ballOverrideNoteIdx = null) {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        if (this.activeVoices >= this.maxVoices) return;
+        // Prevent harsh machine-gunning when many balls bounce simultaneously
+        if (now - this.lastNoteTime < 0.055) return;
+        this.lastNoteTime = now;
+
+        const scale = SCALES[config.scale] || SCALES.pentatonic_major;
+        let idx;
+        if (ballOverrideNoteIdx !== null) {
+          idx = ballOverrideNoteIdx % scale.length;
+        } else if (config.scale === 'random_walk') {
+          this.seqIndex = Math.max(0, Math.min(scale.length - 1, this.seqIndex + (Math.random() < 0.5 ? -1 : 1)));
+          idx = this.seqIndex;
+        } else {
+          idx = this.seqIndex % scale.length;
+          this.seqIndex++;
+        }
+
+        const baseFreq = scale[idx];
+        this._triggerInstrument(config.instrument, baseFreq, now, 0.24);
+
+        // Progressive Blissful Layering
+        if (config.layering) {
+          if (ringIndex >= 1 && this.seqIndex % 2 === 0) {
+            // Warm sub-octave pad note
+            this._triggerInstrument('warm_synth', baseFreq * 0.5, now, 0.11);
+          }
+          if (ringIndex >= 2 && this.seqIndex % 3 === 0) {
+            // Soft high harmonic shimmer (fifth or octave)
+            this._triggerInstrument('celesta', baseFreq * 1.5, now, 0.07);
+          }
+        }
+      }
+
+      playRingBreak(ringIndex) {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        // Warm, dreamy chord bloom on ring break
+        const roots = [261.63, 293.66, 329.63, 392.00, 440.00];
+        const root = roots[ringIndex % roots.length];
+        this._triggerInstrument('warm_synth', root * 0.5, now, 0.18);
+        this._triggerInstrument('harp', root, now, 0.16);
+        this._triggerInstrument('celesta', root * 1.5, now + 0.04, 0.12);
+      }
+
+      _triggerInstrument(preset, freq, now, volume) {
+        this.activeVoices++;
+        const gain = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.Q.setValueAtTime(0.7, now);
+
+        let attack = 0.015; // click-free soft attack
+        let stopTime = now + 0.95;
+        const oscs = [];
+
+        if (preset === 'marimba' || preset === 'kalimba') {
+          // Warm wooden/bell hybrid with gentle chorus detune
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2.0, now);
+          const g2 = this.ctx.createGain();
+          g2.gain.setValueAtTime(0.14, now);
+          g2.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc1.connect(filter);
+          osc2.connect(g2);
+          g2.connect(filter);
+          filter.frequency.setValueAtTime(2200, now);
+          filter.frequency.exponentialRampToValueAtTime(520, now + 0.75);
+          stopTime = now + 0.85;
+          oscs.push(osc1, osc2);
+        } else if (preset === 'chiptune') {
+          const osc = this.ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          filter.frequency.setValueAtTime(2400, now);
+          attack = 0.008;
+          stopTime = now + 0.35;
+          osc.connect(filter);
+          oscs.push(osc);
+        } else if (preset === 'glass_bell' || preset === 'celesta' || preset === 'music_box') {
+          // Soft FM chime
+          const carrier = this.ctx.createOscillator();
+          const mod = this.ctx.createOscillator();
+          const modGain = this.ctx.createGain();
+          const ratio = preset === 'music_box' ? 3.0 : 2.0;
+          carrier.type = 'sine';
+          mod.type = 'sine';
+          carrier.frequency.setValueAtTime(freq, now);
+          mod.frequency.setValueAtTime(freq * ratio, now);
+          modGain.gain.setValueAtTime(freq * 0.45, now);
+          modGain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+          mod.connect(modGain);
+          modGain.connect(carrier.frequency);
+          carrier.connect(filter);
+          filter.frequency.setValueAtTime(3200, now);
+          filter.frequency.exponentialRampToValueAtTime(800, now + 1.0);
+          stopTime = now + 1.15;
+          oscs.push(carrier, mod);
+        } else if (preset === 'harp' || preset === 'rhodes') {
+          // Lush detuned sine + triangle
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq * 0.998, now);
+          osc2.frequency.setValueAtTime(freq * 1.002, now);
+          filter.frequency.setValueAtTime(2000, now);
+          filter.frequency.exponentialRampToValueAtTime(480, now + 1.1);
+          attack = 0.018;
+          stopTime = now + 1.2;
+          osc1.connect(filter);
+          osc2.connect(filter);
+          oscs.push(osc1, osc2);
+        } else if (preset === 'cello') {
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          osc1.type = 'sawtooth';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq * 0.5, now);
+          osc2.frequency.setValueAtTime(freq * 0.502, now);
+          filter.frequency.setValueAtTime(750, now);
+          attack = 0.08;
+          stopTime = now + 1.25;
+          osc1.connect(filter);
+          osc2.connect(filter);
+          oscs.push(osc1, osc2);
+        } else {
+          // warm_synth: dreamy detuned pad
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(freq * 0.997, now);
+          osc2.frequency.setValueAtTime(freq * 1.003, now);
+          filter.frequency.setValueAtTime(1100, now);
+          attack = 0.05;
+          stopTime = now + 1.1;
+          osc1.connect(filter);
+          osc2.connect(filter);
+          oscs.push(osc1, osc2);
+        }
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + attack);
+        gain.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+
+        filter.connect(gain);
+        gain.connect(this.compressor);
+
+        for (const o of oscs) {
+          o.start(now);
+          o.stop(stopTime + 0.02);
+        }
+        oscs[0].onended = () => {
+          this.activeVoices = Math.max(0, this.activeVoices - 1);
+          gain.disconnect();
+          filter.disconnect();
+        };
+      }
+    }
+
+    // =========================================================================
+    // 4. Geometry & Physics Entities (Ring & Ball)
+    // =========================================================================
+    const SHAPE_SIDES = {
+      circle: 0,
+      triangle: 3,
+      square: 4,
+      pentagon: 5,
+      hexagon: 6,
+      octagon: 8
+    };
+
+    function normalizeAngle(a) {
+      const twoPi = Math.PI * 2;
+      a = a % twoPi;
+      return a < 0 ? a + twoPi : a;
+    }
+
+    function isAngleInGap(relAngle, gapsPerRing, gapRad) {
+      if (gapsPerRing <= 0 || gapRad <= 0.001) return false;
+      const a = normalizeAngle(relAngle);
+      const step = (Math.PI * 2) / gapsPerRing;
+      for (let i = 0; i < gapsPerRing; i++) {
+        const center = i * step;
+        let diff = Math.abs(a - center);
+        if (diff > Math.PI) diff = Math.PI * 2 - diff;
+        if (diff <= gapRad * 0.5) return true;
+      }
+      return false;
+    }
+
+    class Ring {
+      constructor({ index, shape, radius, gapsPerRing, gapDeg, rotSpeed, color, breakMode, maxHp, lineWidth = 8, requiredEscapes = 1 }) {
+        this.index = index;
+        this.shape = shape;
+        this.sides = SHAPE_SIDES[shape] || 0;
+        this.radius = radius;
+        this.gapsPerRing = gapsPerRing;
+        this.gapRad = (gapDeg * Math.PI) / 180;
+        this.rotSpeed = rotSpeed;
+        this.rotation = 0;
+        this.color = color;
+        this.breakMode = breakMode;
+        this.maxHp = maxHp;
+        this.hp = maxHp;
+        this.lineWidth = lineWidth;
+        this.requiredEscapes = requiredEscapes;
+        this.hitFlash = 0;
+        this.broken = false;
+        this.shatterAlpha = 1;
+        this.escapedBalls = new Set();
+      }
+
+      update(dt) {
+        if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt * 5.0);
+        if (this.broken) {
+          this.shatterAlpha = Math.max(0, this.shatterAlpha - dt * 3.5);
+          return;
+        }
+        this.rotation += this.rotSpeed * dt;
+      }
+
+      getVertices(cx, cy) {
+        const verts = [];
+        for (let i = 0; i < this.sides; i++) {
+          const a = this.rotation + (i * Math.PI * 2) / this.sides - Math.PI / 2;
+          verts.push({
+            x: cx + Math.cos(a) * this.radius,
+            y: cy + Math.sin(a) * this.radius
+          });
+        }
+        return verts;
+      }
+
+      draw(ctx, cx, cy) {
+        if (this.broken && this.shatterAlpha <= 0) return;
+
+        ctx.save();
+        ctx.globalAlpha = this.broken ? this.shatterAlpha : 1;
+        ctx.strokeStyle = this.hitFlash > 0.25 ? '#ffffff' : this.color;
+        ctx.lineWidth = this.lineWidth + this.hitFlash * 4;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 16 + this.hitFlash * 18;
+
+        // If Hit-Counter mode, show HP ratio via opacity/dash or arc thickness
+        if (!this.broken && this.breakMode === 'hits') {
+          ctx.lineWidth = Math.max(3, this.lineWidth * (0.4 + 0.6 * (this.hp / this.maxHp)));
+        }
+
+        if (this.sides === 0) {
+          // Circle with N evenly spaced gaps
+          if (this.gapsPerRing <= 0 || this.gapRad <= 0.001) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, this.radius, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            const step = (Math.PI * 2) / this.gapsPerRing;
+            for (let i = 0; i < this.gapsPerRing; i++) {
+              const start = this.rotation + i * step + this.gapRad * 0.5;
+              const end = this.rotation + (i + 1) * step - this.gapRad * 0.5;
+              if (end > start) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, this.radius, start, end);
+                ctx.stroke();
+              }
+            }
+          }
+        } else {
+          // Polygon edges clipped by angular gaps
+          const verts = this.getVertices(cx, cy);
+          const samples = 24;
+          for (let i = 0; i < this.sides; i++) {
+            const v1 = verts[i];
+            const v2 = verts[(i + 1) % this.sides];
+            let drawing = false;
+            ctx.beginPath();
+            for (let s = 0; s <= samples; s++) {
+              const t = s / samples;
+              const px = v1.x + (v2.x - v1.x) * t;
+              const py = v1.y + (v2.y - v1.y) * t;
+              const ang = Math.atan2(py - cy, px - cx) - this.rotation;
+              const inGap = isAngleInGap(ang, this.gapsPerRing, this.gapRad);
+              if (!inGap) {
+                if (!drawing) {
+                  ctx.moveTo(px, py);
+                  drawing = true;
+                } else {
+                  ctx.lineTo(px, py);
+                }
+              } else if (drawing) {
+                ctx.stroke();
+                ctx.beginPath();
+                drawing = false;
+              }
+            }
+            if (drawing) ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+    }
+
+    let nextBallId = 1;
+    class Ball {
+      constructor({ x, y, vx, vy, radius, color, noteIndex = null, label = '' }) {
+        this.id = nextBallId++;
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.radius = radius;
+        this.color = color;
+        this.noteIndex = noteIndex;
+        this.label = label;
+        this.trail = [];
+        this.bounces = [];
+        this.ringIndex = 0;
+      }
+    }
+
+    // =========================================================================
+    // 5. Core Simulation Engine
+    // =========================================================================
+    class Simulation {
+      constructor(canvas, audio) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.audio = audio;
+
+        this.width = 1080;
+        this.height = 1920;
+        this.cx = this.width / 2;
+        this.cy = this.height * 0.56; // leaves top 15% clean for hook text
+
+        this.running = false;
+        this.elapsed = 0;
+        this.bounceCount = 0;
+        this.completed = false;
+        this.onComplete = null;
+
+        this.seed = 1001;
+        this.rng = new SeededRNG(this.seed);
+
+        this.config = { ...DAILY_PRESETS[0].config };
+        this.hookTitle = DAILY_PRESETS[0].title;
+        this.showHook = true;
+
+        this.rings = [];
+        this.balls = [];
+        this.particles = [];
+        this.bounceWebLines = [];
+
+        this.buildScene();
+      }
+
+      setConfig(partial, rebuild = true) {
+        Object.assign(this.config, partial);
+        if (rebuild) this.buildScene();
+      }
+
+      loadPreset(presetObj, customSeed = null) {
+        this.seed = customSeed !== null ? customSeed : Math.floor(Math.random() * 900000 + 1000);
+        this.config = { ...presetObj.config };
+        this.hookTitle = presetObj.title || '';
+        this.buildScene();
+      }
+
+      buildScene() {
+        this.rng = new SeededRNG(this.seed);
+        this.rings = [];
+        this.balls = [];
+        this.particles = [];
+        this.bounceWebLines = [];
+        this.elapsed = 0;
+        this.bounceCount = 0;
+        this.completed = false;
+        this.audio.resetSequence();
+
+        const palette = PALETTES[this.config.palette] || PALETTES.cyberpunk;
+        const count = this.config.ringCount;
+        const maxR = 445;
+        const minR = count === 1 ? 360 : 120;
+
+        for (let i = 0; i < count; i++) {
+          let r;
+          if (this.config.specialMode === 'fibonacci' && count > 1) {
+            const fib = [1, 1.618, 2.618, 4.236, 6.854, 11.09, 17.94, 29.03, 46.97, 76.0];
+            const norm = (fib[i] - fib[0]) / (fib[count - 1] - fib[0] || 1);
+            r = minR + norm * (maxR - minR);
+          } else {
+            r = count === 1 ? maxR : minR + (i / (count - 1)) * (maxR - minR);
+          }
+
+          let rotSpeed = this.config.rotSpeed;
+          if (this.config.specialMode === 'alternating_spin') {
+            rotSpeed = (i % 2 === 0 ? 1 : -1) * Math.abs(this.config.rotSpeed);
+          } else if (this.config.specialMode === 'wave_offset') {
+            rotSpeed = this.config.rotSpeed * (0.75 + i * 0.12);
+          }
+
+          const shape = this.config.shapeSequence
+            ? this.config.shapeSequence[i % this.config.shapeSequence.length]
+            : this.config.shape;
+
+          // Progressive outer-ring tension: narrower gaps & multi-escape quota when multiplying
+          const progress = count > 1 ? i / (count - 1) : 0;
+          const taperedGapDeg = this.config.gapSize > 20
+            ? Math.max(18, Math.round(this.config.gapSize * (1 - 0.38 * progress)))
+            : this.config.gapSize;
+          const reqEscapes = (this.config.multiplier > 1 && i > 0)
+            ? Math.min(3, i + 1)
+            : 1;
+
+          const ring = new Ring({
+            index: i,
+            shape,
+            radius: r,
+            gapsPerRing: this.config.gapsPerRing,
+            gapDeg: taperedGapDeg,
+            rotSpeed,
+            color: palette.rings[i % palette.rings.length],
+            breakMode: this.config.breakMode,
+            maxHp: this.config.ringHp || 18,
+            lineWidth: count >= 8 ? 6 : 9,
+            requiredEscapes: reqEscapes
+          });
+          if (this.config.specialMode === 'wave_offset') {
+            ring.rotation = i * 0.18;
+          }
+          this.rings.push(ring);
+        }
+
+        this._spawnInitialBalls(palette);
+      }
+
+      _spawnInitialBalls(palette) {
+        const n = this.config.ballCount;
+        const mode = this.config.specialMode;
+        const innerR = this.rings[0] ? this.rings[0].radius * 0.45 : 150;
+
+        if (mode === 'duel') {
+          this.balls.push(new Ball({ x: this.cx - 28, y: this.cy - 20, vx: this.rng.range(-140, 140), vy: -60, radius: this.config.ballRadius, color: '#ff3b5c', label: 'RED' }));
+          this.balls.push(new Ball({ x: this.cx + 28, y: this.cy - 20, vx: this.rng.range(-140, 140), vy: -60, radius: this.config.ballRadius, color: '#00f5d4', label: 'CYAN' }));
+          return;
+        }
+        if (mode === 'territory') {
+          const cols = ['#ffd166', '#06d6a0', '#a855f7'];
+          for (let i = 0; i < 3; i++) {
+            const ang = (i * Math.PI * 2) / 3;
+            this.balls.push(new Ball({
+              x: this.cx + Math.cos(ang) * 24,
+              y: this.cy + Math.sin(ang) * 24,
+              vx: this.rng.range(-180, 180),
+              vy: this.rng.range(-120, 40),
+              radius: this.config.ballRadius,
+              color: cols[i]
+            }));
+          }
+          return;
+        }
+        if (mode === 'pendulum') {
+          this.balls.push(new Ball({ x: this.cx - 120, y: this.cy - 180, vx: 60, vy: 0, radius: this.config.ballRadius, color: palette.balls[0] }));
+          this.balls.push(new Ball({ x: this.cx - 118.5, y: this.cy - 180, vx: 60, vy: 0, radius: this.config.ballRadius, color: palette.balls[1] }));
+          return;
+        }
+        if (mode === 'corners') {
+          const offsets = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+          for (let i = 0; i < 4; i++) {
+            this.balls.push(new Ball({
+              x: this.cx + offsets[i][0] * 140,
+              y: this.cy + offsets[i][1] * 140,
+              vx: -offsets[i][0] * this.rng.range(180, 260),
+              vy: -offsets[i][1] * this.rng.range(140, 220),
+              radius: this.config.ballRadius,
+              color: palette.balls[i % palette.balls.length]
+            }));
+          }
+          return;
+        }
+        if (mode === 'giant_tiny') {
+          this.balls.push(new Ball({ x: this.cx - 25, y: this.cy - 20, vx: 110, vy: -40, radius: 22, color: palette.balls[0] }));
+          this.balls.push(new Ball({ x: this.cx + 25, y: this.cy - 20, vx: -260, vy: -140, radius: 7, color: palette.balls[1] }));
+          return;
+        }
+
+        for (let i = 0; i < n; i++) {
+          const spread = n === 1 ? 0 : (i - (n - 1) / 2) * 18;
+          this.balls.push(new Ball({
+            x: this.cx + spread,
+            y: this.cy - Math.min(40, innerR * 0.25) + this.rng.range(-10, 10),
+            vx: this.rng.range(-220, 220) || 135,
+            vy: this.rng.range(-140, 60),
+            radius: this.config.ballRadius,
+            color: palette.balls[i % palette.balls.length],
+            noteIndex: mode === 'choir' ? i : null
+          }));
+        }
+      }
+
+      step(dt = 1 / 60) {
+        if (!this.running) return;
+        this.elapsed += dt;
+
+        const subSteps = 4;
+        const subDt = dt / subSteps;
+        for (let s = 0; s < subSteps; s++) {
+          this._stepSub(subDt);
+        }
+
+        // Update trails once per frame
+        const maxTail = this.config.tailLength;
+        for (const ball of this.balls) {
+          if (maxTail > 0) {
+            ball.trail.push({ x: ball.x, y: ball.y });
+            while (ball.trail.length > maxTail) ball.trail.shift();
+          } else {
+            ball.trail.length = 0;
+          }
+        }
+
+        // Update particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt * 2.2;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+
+        // Check completion (all rings broken/escaped)
+        if (!this.completed && this.rings.length > 0 && this.rings.every(r => r.broken)) {
+          this.completed = true;
+          if (typeof this.onComplete === 'function') {
+            this.onComplete({ elapsed: this.elapsed, bounces: this.bounceCount });
+          }
+        }
+      }
+
+      _stepSub(dt) {
+        for (const ring of this.rings) {
+          ring.update(dt);
+        }
+
+        const g = this.config.gravity;
+        const e = this.config.restitution;
+
+        for (const ball of this.balls) {
+          ball.vy += g * dt;
+          // gentle air drag
+          ball.vx *= 0.9997;
+          ball.vy *= 0.9997;
+
+          // clamp extreme speeds to keep simulation stable
+          const speed = Math.hypot(ball.vx, ball.vy);
+          if (speed > 1850) {
+            const scale = 1850 / speed;
+            ball.vx *= scale;
+            ball.vy *= scale;
+          }
+
+          ball.x += ball.vx * dt;
+          ball.y += ball.vy * dt;
+
+          // Collide with active rings
+          for (let rIdx = 0; rIdx < this.rings.length; rIdx++) {
+            const ring = this.rings[rIdx];
+            if (ring.broken) continue;
+
+            if (ring.sides === 0) {
+              this._collideCircleRing(ball, ring);
+            } else {
+              this._collidePolygonRing(ball, ring);
+            }
+          }
+
+          // Keep balls within canvas bounds if all rings are gone
+          if (ball.x - ball.radius < 20) { ball.x = 20 + ball.radius; ball.vx = Math.abs(ball.vx); }
+          if (ball.x + ball.radius > this.width - 20) { ball.x = this.width - 20 - ball.radius; ball.vx = -Math.abs(ball.vx); }
+          if (ball.y - ball.radius < 260) { ball.y = 260 + ball.radius; ball.vy = Math.abs(ball.vy); }
+          if (ball.y + ball.radius > this.height - 40) { ball.y = this.height - 40 - ball.radius; ball.vy = -Math.abs(ball.vy); }
+        }
+      }
+
+      _collideCircleRing(ball, ring) {
+        const dx = ball.x - this.cx;
+        const dy = ball.y - this.cy;
+        const dist = Math.hypot(dx, dy) || 0.0001;
+        const halfWall = ring.lineWidth * 0.5;
+        const innerTouch = ring.radius - halfWall - ball.radius;
+        const outerTouch = ring.radius + halfWall + ball.radius;
+
+        // Check if ball already escaped outside this ring
+        if (dist > outerTouch && ball.ringIndex <= ring.index) {
+          this._handleRingEscape(ball, ring);
+          return;
+        }
+
+        // Only collide with the ball's current or outer rings
+        if (ball.ringIndex > ring.index) return;
+
+        if (dist >= innerTouch && dist <= outerTouch) {
+          const ang = Math.atan2(dy, dx) - ring.rotation;
+          if (isAngleInGap(ang, ring.gapsPerRing, ring.gapRad)) {
+            return; // Passes cleanly through gap!
+          }
+
+          // Reflect inward
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const vn = ball.vx * nx + ball.vy * ny;
+          if (vn > 0) {
+            const e = this.config.restitution;
+            ball.vx -= (1 + e) * vn * nx;
+            ball.vy -= (1 + e) * vn * ny;
+            // Add slight tangential impulse from ring spin
+            const tx = -ny;
+            const ty = nx;
+            ball.vx += tx * ring.rotSpeed * 18;
+            ball.vy += ty * ring.rotSpeed * 18;
+            ball.x = this.cx + nx * (innerTouch - 0.5);
+            ball.y = this.cy + ny * (innerTouch - 0.5);
+            this._onBounce(ball, ring, ball.x + nx * ball.radius, ball.y + ny * ball.radius);
+          }
+        }
+      }
+
+      _collidePolygonRing(ball, ring) {
+        if (ball.ringIndex > ring.index) return;
+
+        const dx = ball.x - this.cx;
+        const dy = ball.y - this.cy;
+        const distFromCenter = Math.hypot(dx, dy);
+
+        // Escape check
+        if (distFromCenter > ring.radius + ball.radius + 14) {
+          this._handleRingEscape(ball, ring);
+          return;
+        }
+
+        const verts = ring.getVertices(this.cx, this.cy);
+        const halfWall = ring.lineWidth * 0.5;
+        const minDist = ball.radius + halfWall;
+
+        for (let i = 0; i < ring.sides; i++) {
+          const a = verts[i];
+          const b = verts[(i + 1) % ring.sides];
+          const abx = b.x - a.x;
+          const aby = b.y - a.y;
+          const abLenSq = abx * abx + aby * aby || 1;
+          let t = ((ball.x - a.x) * abx + (ball.y - a.y) * aby) / abLenSq;
+          t = Math.max(0, Math.min(1, t));
+          const closestX = a.x + abx * t;
+          const closestY = a.y + aby * t;
+
+          const cdx = ball.x - closestX;
+          const cdy = ball.y - closestY;
+          const cDist = Math.hypot(cdx, cdy);
+
+          if (cDist < minDist && cDist > 0.0001) {
+            const ang = Math.atan2(closestY - this.cy, closestX - this.cx) - ring.rotation;
+            if (isAngleInGap(ang, ring.gapsPerRing, ring.gapRad)) {
+              continue; // Gap opening
+            }
+
+            const nx = cdx / cDist;
+            const ny = cdy / cDist;
+            const vn = ball.vx * nx + ball.vy * ny;
+            if (vn < 0) {
+              const e = this.config.restitution;
+              ball.vx -= (1 + e) * vn * nx;
+              ball.vy -= (1 + e) * vn * ny;
+              // Tangential spin kick
+              const rx = closestX - this.cx;
+              const ry = closestY - this.cy;
+              ball.vx += (-ry * ring.rotSpeed) * 0.06;
+              ball.vy += (rx * ring.rotSpeed) * 0.06;
+            }
+            const overlap = minDist - cDist + 0.4;
+            ball.x += nx * overlap;
+            ball.y += ny * overlap;
+            this._onBounce(ball, ring, closestX, closestY);
+            break;
+          }
+        }
+      }
+
+      _onBounce(ball, ring, hitX, hitY) {
+        this.bounceCount++;
+        ring.hitFlash = 1.0;
+        this.audio.playBounce(this.config, ring.index, ball.noteIndex);
+
+        if (this.config.bounceWeb) {
+          ball.bounces.push({ x: hitX, y: hitY });
+          if (ball.bounces.length > 1) {
+            const prev = ball.bounces[ball.bounces.length - 2];
+            this.bounceWebLines.push({ x1: prev.x, y1: prev.y, x2: hitX, y2: hitY, color: ball.color });
+            if (this.bounceWebLines.length > 500) this.bounceWebLines.shift();
+          }
+        }
+
+        if (this.config.particles) {
+          this._spawnParticles(hitX, hitY, ring.color, 6);
+        }
+
+        if (ring.breakMode === 'hits' && !ring.broken) {
+          ring.hp--;
+          if (ring.hp <= 0) {
+            this._breakRing(ring, ball);
+          }
+        }
+      }
+
+      _handleRingEscape(ball, ring) {
+        ball.ringIndex = Math.max(ball.ringIndex, ring.index + 1);
+        if (!ring.escapedBalls.has(ball.id)) {
+          ring.escapedBalls.add(ball.id);
+          if (ring.breakMode === 'escape' && !ring.broken && ring.escapedBalls.size >= ring.requiredEscapes) {
+            this._breakRing(ring, ball);
+          }
+        }
+      }
+
+      _breakRing(ring, triggerBall) {
+        ring.broken = true;
+        this.audio.playRingBreak(ring.index);
+        if (this.config.particles) {
+          for (let i = 0; i < 24; i++) {
+            const a = (i / 24) * Math.PI * 2;
+            this._spawnParticles(
+              this.cx + Math.cos(a) * ring.radius,
+              this.cy + Math.sin(a) * ring.radius,
+              ring.color,
+              2
+            );
+          }
+        }
+
+        // Multiplier spawning
+        const mult = this.config.multiplier;
+        if (mult > 1 && this.balls.length < 80) {
+          const palette = PALETTES[this.config.palette] || PALETTES.cyberpunk;
+          for (let m = 1; m < mult; m++) {
+            const angleOffset = (m % 2 === 0 ? 1 : -1) * 0.28 * m;
+            const speed = Math.hypot(triggerBall.vx, triggerBall.vy) || 260;
+            const baseAng = Math.atan2(triggerBall.vy, triggerBall.vx) + angleOffset;
+            const nb = new Ball({
+              x: triggerBall.x + this.rng.range(-6, 6),
+              y: triggerBall.y + this.rng.range(-6, 6),
+              vx: Math.cos(baseAng) * speed,
+              vy: Math.sin(baseAng) * speed,
+              radius: triggerBall.radius,
+              color: palette.balls[(this.balls.length + m) % palette.balls.length],
+              noteIndex: triggerBall.noteIndex
+            });
+            nb.ringIndex = triggerBall.ringIndex;
+            this.balls.push(nb);
+          }
+        }
+      }
+
+      _spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const a = this.rng.range(0, Math.PI * 2);
+          const sp = this.rng.range(80, 320);
+          this.particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            color,
+            size: this.rng.range(2.5, 5.5),
+            life: 1.0
+          });
+        }
+      }
+
+      render() {
+        const ctx = this.ctx;
+        const palette = PALETTES[this.config.palette] || PALETTES.cyberpunk;
+
+        // Background gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, this.height);
+        grad.addColorStop(0, palette.bgTop);
+        grad.addColorStop(1, palette.bgBottom);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, this.width, this.height);
+
+        // Bounce Web Lines
+        if (this.config.bounceWeb && this.bounceWebLines.length > 0) {
+          ctx.save();
+          ctx.lineWidth = 2;
+          ctx.globalAlpha = 0.42;
+          for (const line of this.bounceWebLines) {
+            ctx.strokeStyle = line.color;
+            ctx.beginPath();
+            ctx.moveTo(line.x1, line.y1);
+            ctx.lineTo(line.x2, line.y2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Rings
+        for (const ring of this.rings) {
+          ring.draw(ctx, this.cx, this.cy);
+        }
+
+        // Particles
+        for (const p of this.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Balls & Motion Tails
+        for (const ball of this.balls) {
+          if (ball.trail.length > 1) {
+            for (let i = 1; i < ball.trail.length; i++) {
+              const alpha = (i / ball.trail.length) * 0.55;
+              const width = ball.radius * 1.8 * (i / ball.trail.length);
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.strokeStyle = ball.color;
+              ctx.lineWidth = width;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(ball.trail[i - 1].x, ball.trail[i - 1].y);
+              ctx.lineTo(ball.trail[i].x, ball.trail[i].y);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          ctx.save();
+          ctx.fillStyle = ball.color;
+          ctx.shadowColor = ball.color;
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Keep burned-in text inside the shared vertical-video safe area:
+        // Meta advises safe zones and TikTok provides placement-specific overlays.
+        if (this.showHook && this.hookTitle) {
+          ctx.save();
+          ctx.fillStyle = palette.text;
+          ctx.font = '700 44px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.shadowColor = 'rgba(0,0,0,0.85)';
+          ctx.shadowBlur = 14;
+          this._drawWrappedText(ctx, this.hookTitle, this.cx, 300, 920, 54);
+          ctx.restore();
+        }
+
+        // Bottom HUD (Bounces & Active Balls)
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.font = '600 26px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        const activeRings = this.rings.filter(r => !r.broken).length;
+        ctx.fillText(`BOUNCES: ${this.bounceCount}   •   RINGS LEFT: ${activeRings}`, this.cx, this.height - 760);
+        ctx.restore();
+      }
+
+      _drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(' ');
+        let line = '';
+        let curY = y;
+        for (let n = 0; n < words.length; n++) {
+          const testLine = line + words[n] + ' ';
+          if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), x, curY);
+            line = words[n] + ' ';
+            curY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        if (line.trim()) ctx.fillText(line.trim(), x, curY);
+      }
+    }
+
+    // =========================================================================
+    // 6. UIController & MediaRecorder Export
+    // =========================================================================
+    class UIController {
+      constructor(sim, audio) {
+        this.sim = sim;
+        this.audio = audio;
+        this.mediaRecorder = null;
+        this.recordedChunks = [];
+        this.isRecording = false;
+
+        this._bindElements();
+        this._populateDailyPresets();
+        this._syncUIFromSim();
+      }
+
+      _bindElements() {
+        const $ = id => document.getElementById(id);
+        this.el = {
+          canvasWrapper: $('canvasWrapper'),
+          audioHint: $('audioHint'),
+          sidebar: $('sidebar'),
+          sidebarToggle: $('sidebarToggle'),
+          playPauseBtn: $('playPauseBtn'),
+          resetBtn: $('resetBtn'),
+          randomSeedBtn: $('randomSeedBtn'),
+          recordBtn: $('recordBtn'),
+          quickPresetSelect: $('quickPresetSelect'),
+          dailyPresetSelect: $('dailyPresetSelect'),
+          hookTitleInput: $('hookTitleInput'),
+          showHookToggle: $('showHookToggle'),
+          ctaText: $('ctaText'),
+          shapeSelect: $('shapeSelect'),
+          ringCount: $('ringCount'), ringCountVal: $('ringCountVal'),
+          gapsPerRing: $('gapsPerRing'), gapsPerRingVal: $('gapsPerRingVal'),
+          gapSize: $('gapSize'), gapSizeVal: $('gapSizeVal'),
+          rotSpeed: $('rotSpeed'), rotSpeedVal: $('rotSpeedVal'),
+          breakMode: $('breakMode'),
+          ballCount: $('ballCount'), ballCountVal: $('ballCountVal'),
+          multiplier: $('multiplier'), multiplierVal: $('multiplierVal'),
+          ballRadius: $('ballRadius'), ballRadiusVal: $('ballRadiusVal'),
+          gravity: $('gravity'), gravityVal: $('gravityVal'),
+          restitution: $('restitution'), restitutionVal: $('restitutionVal'),
+          tailLength: $('tailLength'), tailLengthVal: $('tailLengthVal'),
+          bounceWebToggle: $('bounceWebToggle'),
+          scaleSelect: $('scaleSelect'),
+          instrumentSelect: $('instrumentSelect'),
+          layeringToggle: $('layeringToggle'),
+          paletteSelect: $('paletteSelect'),
+          particlesToggle: $('particlesToggle'),
+          seedVal: $('seedVal'),
+          seedJsonInput: $('seedJsonInput'),
+          exportJsonBtn: $('exportJsonBtn'),
+          importJsonBtn: $('importJsonBtn')
+        };
+
+        this.el.sidebarToggle.addEventListener('click', () => {
+          this.el.sidebar.classList.toggle('collapsed');
+        });
+
+        const togglePlay = () => {
+          this.audio.init();
+          this.el.audioHint.classList.remove('visible');
+          this.sim.running = !this.sim.running;
+          this.el.playPauseBtn.textContent = this.sim.running ? 'Pause' : 'Play';
+        };
+
+        this.el.playPauseBtn.addEventListener('click', togglePlay);
+        this.el.canvasWrapper.addEventListener('click', togglePlay);
+
+        this.el.resetBtn.addEventListener('click', () => {
+          this.audio.init();
+          this.sim.buildScene();
+        });
+
+        this.el.randomSeedBtn.addEventListener('click', () => {
+          this.audio.init();
+          this.sim.seed = Math.floor(Math.random() * 900000 + 1000);
+          this.sim.buildScene();
+          this._syncUIFromSim();
+        });
+
+        this.el.recordBtn.addEventListener('click', () => this.toggleRecording());
+
+        this.el.quickPresetSelect.addEventListener('change', (e) => {
+          const cfg = QUICK_PRESETS[e.target.value];
+          if (cfg) {
+            this.sim.config = { ...cfg };
+            this.sim.buildScene();
+            this._syncUIFromSim();
+          }
+        });
+
+        this.el.dailyPresetSelect.addEventListener('change', (e) => {
+          const dayNum = Number(e.target.value);
+          const preset = DAILY_PRESETS.find(d => d.day === dayNum);
+          if (preset) {
+            this.sim.loadPreset(preset);
+            this.el.ctaText.textContent = preset.cta;
+            this._syncUIFromSim();
+          }
+        });
+
+        this.el.hookTitleInput.addEventListener('input', (e) => {
+          this.sim.hookTitle = e.target.value;
+        });
+        this.el.showHookToggle.addEventListener('change', (e) => {
+          this.sim.showHook = e.target.checked;
+        });
+
+        // Geometry Levers
+        this.el.shapeSelect.addEventListener('change', (e) => {
+          delete this.sim.config.shapeSequence;
+          this.sim.setConfig({ shape: e.target.value });
+          this._syncUIFromSim();
+        });
+        this._bindRange('ringCount', v => { this.sim.setConfig({ ringCount: parseInt(v, 10) }); });
+        this._bindRange('gapsPerRing', v => { this.sim.setConfig({ gapsPerRing: parseInt(v, 10) }); });
+        this._bindRange('gapSize', v => { this.sim.setConfig({ gapSize: parseInt(v, 10) }); });
+        this._bindRange('rotSpeed', v => { this.sim.setConfig({ rotSpeed: parseFloat(v) }); });
+        this.el.breakMode.addEventListener('change', (e) => {
+          this.sim.setConfig({ breakMode: e.target.value });
+          this._syncUIFromSim();
+        });
+
+        // Ball & Physics Levers
+        this._bindRange('ballCount', v => { this.sim.setConfig({ ballCount: parseInt(v, 10) }); });
+        this._bindRange('multiplier', v => { this.sim.setConfig({ multiplier: parseInt(v, 10) }, false); });
+        this._bindRange('ballRadius', v => { this.sim.setConfig({ ballRadius: parseInt(v, 10) }); });
+        this._bindRange('gravity', v => { this.sim.setConfig({ gravity: parseInt(v, 10) }, false); });
+        this._bindRange('restitution', v => { this.sim.setConfig({ restitution: parseFloat(v) }, false); });
+        this._bindRange('tailLength', v => { this.sim.setConfig({ tailLength: parseInt(v, 10) }, false); });
+        this.el.bounceWebToggle.addEventListener('change', (e) => {
+          this.sim.setConfig({ bounceWeb: e.target.checked }, false);
+        });
+
+        // Audio & Visual Levers
+        this.el.scaleSelect.addEventListener('change', (e) => this.sim.setConfig({ scale: e.target.value }, false));
+        this.el.instrumentSelect.addEventListener('change', (e) => this.sim.setConfig({ instrument: e.target.value }, false));
+        this.el.layeringToggle.addEventListener('change', (e) => this.sim.setConfig({ layering: e.target.checked }, false));
+        this.el.paletteSelect.addEventListener('change', (e) => {
+          this.sim.setConfig({ palette: e.target.value });
+          this._syncUIFromSim();
+        });
+        this.el.particlesToggle.addEventListener('change', (e) => this.sim.setConfig({ particles: e.target.checked }, false));
+
+        // Seed JSON Import / Export
+        this.el.exportJsonBtn.addEventListener('click', () => {
+          this._updateSeedJsonBox();
+          navigator.clipboard?.writeText(this.el.seedJsonInput.value).catch(() => {});
+        });
+        this.el.importJsonBtn.addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(this.el.seedJsonInput.value);
+            if (parsed.seed) this.sim.seed = parsed.seed;
+            if (parsed.hookTitle !== undefined) this.sim.hookTitle = parsed.hookTitle;
+            if (parsed.config) this.sim.config = { ...parsed.config };
+            this.sim.buildScene();
+            this._syncUIFromSim();
+          } catch (err) {
+            alert('Invalid Seed JSON: ' + err.message);
+          }
+        });
+      }
+
+      _bindRange(id, onChange) {
+        this.el[id].addEventListener('input', (e) => {
+          onChange(e.target.value);
+          this._syncLabels();
+          this._updateSeedJsonBox();
+        });
+      }
+
+      _populateDailyPresets() {
+        for (const p of DAILY_PRESETS) {
+          const opt = document.createElement('option');
+          opt.value = p.day;
+          opt.textContent = p.name;
+          this.el.dailyPresetSelect.appendChild(opt);
+        }
+        this.el.ctaText.textContent = DAILY_PRESETS[0].cta;
+      }
+
+      _syncUIFromSim() {
+        const c = this.sim.config;
+        this.el.hookTitleInput.value = this.sim.hookTitle;
+        this.el.showHookToggle.checked = this.sim.showHook;
+        this.el.shapeSelect.value = c.shape;
+        this.el.ringCount.value = c.ringCount;
+        this.el.gapsPerRing.value = c.gapsPerRing;
+        this.el.gapSize.value = c.gapSize;
+        this.el.rotSpeed.value = c.rotSpeed;
+        this.el.breakMode.value = c.breakMode;
+        this.el.ballCount.value = c.ballCount;
+        this.el.multiplier.value = c.multiplier;
+        this.el.ballRadius.value = c.ballRadius;
+        this.el.gravity.value = c.gravity;
+        this.el.restitution.value = c.restitution;
+        this.el.tailLength.value = c.tailLength;
+        this.el.bounceWebToggle.checked = !!c.bounceWeb;
+        this.el.scaleSelect.value = c.scale;
+        this.el.instrumentSelect.value = c.instrument;
+        this.el.layeringToggle.checked = !!c.layering;
+        this.el.paletteSelect.value = c.palette;
+        this.el.particlesToggle.checked = !!c.particles;
+        this._syncLabels();
+        this._updateSeedJsonBox();
+      }
+
+      _syncLabels() {
+        const c = this.sim.config;
+        this.el.ringCountVal.textContent = c.ringCount;
+        this.el.gapsPerRingVal.textContent = c.gapsPerRing;
+        this.el.gapSizeVal.textContent = `${c.gapSize}°`;
+        this.el.rotSpeedVal.textContent = `${Number(c.rotSpeed).toFixed(2)} rad/s`;
+        this.el.ballCountVal.textContent = c.ballCount;
+        this.el.multiplierVal.textContent = `${c.multiplier}x`;
+        this.el.ballRadiusVal.textContent = `${c.ballRadius}px`;
+        this.el.gravityVal.textContent = `${c.gravity} px/s²`;
+        this.el.restitutionVal.textContent = Number(c.restitution).toFixed(2);
+        this.el.tailLengthVal.textContent = `${c.tailLength} frames`;
+        this.el.seedVal.textContent = this.sim.seed;
+      }
+
+      _updateSeedJsonBox() {
+        this.el.seedJsonInput.value = JSON.stringify({
+          seed: this.sim.seed,
+          hookTitle: this.sim.hookTitle,
+          config: this.sim.config
+        });
+      }
+
+      toggleRecording() {
+        if (this.isRecording) {
+          this.stopRecording();
+        } else {
+          this.startRecording();
+        }
+      }
+
+      startRecording() {
+        this.audio.init();
+        this.el.audioHint.classList.remove('visible');
+        const videoStream = this.sim.canvas.captureStream(60);
+        const audioTracks = this.audio.mediaDest ? this.audio.mediaDest.stream.getAudioTracks() : [];
+        const combined = new MediaStream([...videoStream.getVideoTracks(), ...audioTracks]);
+
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
+          : 'video/webm';
+
+        this.recordedChunks = [];
+        this.mediaRecorder = new MediaRecorder(combined, { mimeType, videoBitsPerSecond: 10_000_000 });
+        this.mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) this.recordedChunks.push(e.data);
+        };
+        this.mediaRecorder.onstop = () => {
+          const blob = new Blob(this.recordedChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `resonance-loops-seed-${this.sim.seed}.webm`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+        };
+
+        this.mediaRecorder.start(250);
+        this.isRecording = true;
+        this.el.recordBtn.textContent = 'Stop & Save Recording';
+        this.el.recordBtn.classList.add('recording');
+        if (!this.sim.running) {
+          this.sim.running = true;
+          this.el.playPauseBtn.textContent = 'Pause';
+        }
+      }
+
+      stopRecording() {
+        if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+          this.mediaRecorder.stop();
+        }
+        this.isRecording = false;
+        this.el.recordBtn.textContent = 'Record & Download WebM/MP4';
+        this.el.recordBtn.classList.remove('recording');
+      }
+    }
+
+    // =========================================================================
+    // 7. Bootstrap & Fixed-Timestep Loop + Programmatic Automation API
+    // =========================================================================
+    const canvas = document.getElementById('simCanvas');
+    const audio = new AudioEngine();
+    const sim = new Simulation(canvas, audio);
+    const ui = new UIController(sim, audio);
+
+    let lastTime = performance.now();
+    let accumulator = 0;
+    const FIXED_DT = 1 / 60;
+
+    function loop(now) {
+      const frameTime = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (sim.running) {
+        accumulator += frameTime;
+        while (accumulator >= FIXED_DT) {
+          sim.step(FIXED_DT);
+          accumulator -= FIXED_DT;
+        }
+      }
+      sim.render();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // Expose programmatic API for automated daily rendering (scripts/daily-generator.mjs)
+    window.__SIM_API__ = {
+      getDailyPresets: () => DAILY_PRESETS,
+      loadConfig: ({ seed, title, config }) => {
+        audio.init();
+        document.getElementById('audioHint').classList.remove('visible');
+        sim.seed = seed;
+        sim.hookTitle = title || '';
+        sim.config = { ...config };
+        sim.buildScene();
+        ui._syncUIFromSim();
+      },
+      start: () => {
+        audio.init();
+        sim.running = true;
+        ui.el.playPauseBtn.textContent = 'Pause';
+      },
+      getState: () => ({
+        elapsed: sim.elapsed,
+        bounceCount: sim.bounceCount,
+        completed: sim.completed,
+        activeRings: sim.rings.filter(r => !r.broken).length,
+        ballCount: sim.balls.length
+      }),
+      dryRun: ({ seed, config, maxSeconds = 30 }) => {
+        const prevCtx = audio.ctx;
+        audio.ctx = null; // silence audio during fast dry-run
+        sim.seed = seed;
+        sim.config = { ...config };
+        sim.buildScene();
+        sim.running = true;
+        const maxFrames = Math.ceil(maxSeconds * 60);
+        for (let f = 0; f < maxFrames; f++) {
+          sim.step(1 / 60);
+          if (sim.completed) break;
+        }
+        const result = {
+          elapsed: sim.elapsed,
+          bounceCount: sim.bounceCount,
+          completed: sim.completed,
+          activeRings: sim.rings.filter(r => !r.broken).length,
+          ballCount: sim.balls.length
+        };
+        sim.running = false;
+        audio.ctx = prevCtx;
+        return result;
+      },
+      startCapture: () => {
+        audio.init();
+        const videoStream = sim.canvas.captureStream(60);
+        const audioTracks = audio.mediaDest ? audio.mediaDest.stream.getAudioTracks() : [];
+        const combined = new MediaStream([...videoStream.getVideoTracks(), ...audioTracks]);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
+          ? 'video/webm;codecs=vp8,opus'
+          : 'video/webm';
+        window.__CAPTURE_CHUNKS__ = [];
+        window.__MEDIA_RECORDER__ = new MediaRecorder(combined, { mimeType, videoBitsPerSecond: 14_000_000 });
+        window.__MEDIA_RECORDER__.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) window.__CAPTURE_CHUNKS__.push(e.data);
+        };
+        window.__MEDIA_RECORDER__.start(250);
+        sim.running = true;
+      },
+      stopCaptureBase64: () => new Promise((resolve) => {
+        const rec = window.__MEDIA_RECORDER__;
+        if (!rec || rec.state === 'inactive') return resolve('');
+        rec.onstop = async () => {
+          const blob = new Blob(window.__CAPTURE_CHUNKS__, { type: 'video/webm' });
+          const buf = await blob.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let binary = '';
+          const chunk = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunk) {
+            binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+          }
+          resolve(btoa(binary));
+        };
+        rec.stop();
+        sim.running = false;
+      })
+    };
+  </script>
+  <script src="../shared/controls-collapse.js"></script>
+</body>
+</html>

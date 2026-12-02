@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tongue Drum Field — Resonance Loops</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #090d16; color: #edf4ff; font: 13px system-ui, -apple-system, sans-serif; overflow-x: hidden; }
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+    .stage-area { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(ellipse at 40% 45%, #172333, #090d16 72%); min-width: 0; }
+    .phone-frame { position: relative; height: min(92vh, 920px); aspect-ratio: 9/16; border: 1px solid #35475c; border-radius: 22px; overflow: hidden; box-shadow: 0 24px 90px #000a; cursor: pointer; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .audio-hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); background: rgba(11, 17, 28, 0.84); border: 1px solid #3c536d; color: #d8e7f8; padding: 7px 14px; border-radius: 999px; font-size: 12px; pointer-events: none; opacity: 0; transition: opacity 0.25s; white-space: nowrap; }
+    .audio-hint.visible { opacity: 1; }
+    .sidebar { width: 350px; flex-shrink: 0; background: #111925; border-left: 1px solid #263446; padding: 16px; overflow-y: auto; max-height: 100vh; display: flex; flex-direction: column; gap: 14px; }
+    .brand { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #263446; padding-bottom: 10px; }
+    .brand h1 { margin: 0; font-size: 17px; color: #72f1d1; }
+    .brand span { font-size: 11px; color: #7e94ab; }
+    .group { background: #162130; border: 1px solid #28384c; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .group-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8da4bd; font-weight: 700; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    button, select, input[type="text"] { width: 100%; padding: 8px 10px; border: 1px solid #35475c; border-radius: 8px; background: #1b2838; color: #f3f7fc; font: inherit; }
+    button { cursor: pointer; font-weight: 600; transition: filter 0.15s; }
+    button:hover { filter: brightness(1.12); }
+    button.primary { background: #167d72; border-color: #36bfa5; }
+    button.record { background: #261a36; border-color: #6d4aff; color: #e9ddff; }
+    button.recording { background: #6b1d2f; border-color: #ff4d6d; color: #ffe3e8; }
+    .back-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #72f1d1; text-decoration: none; margin-bottom: 4px; }
+    .back-link:hover { text-decoration: underline; }
+    .control { display: flex; flex-direction: column; gap: 5px; }
+    .control-head { display: flex; justify-content: space-between; font-size: 12px; color: #c9d8e8; }
+    .control-val { color: #72f1d1; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: #72f1d1; cursor: pointer; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #c9d8e8; }
+    .toggle-row input { accent-color: #72f1d1; width: 16px; height: 16px; cursor: pointer; }
+    .cta-box { font-size: 12px; color: #aec1d6; background: #111925; border: 1px solid #263446; border-radius: 8px; padding: 8px 10px; line-height: 1.4; }
+    .sidebar-toggle { display: none; position: fixed; right: 12px; top: 12px; z-index: 20; width: auto; padding: 8px 12px; background: #162130; border: 1px solid #3c536d; }
+    @media (max-width: 900px) {
+      .sidebar-toggle { display: block; }
+      .sidebar { position: fixed; right: 0; top: 0; bottom: 0; z-index: 15; transform: translateX(100%); transition: transform 0.2s; }
+      .sidebar.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <button class="sidebar-toggle" id="sidebarToggle">Controls</button>
+  <div class="app-shell">
+    <main class="stage-area">
+      <div class="phone-frame" id="canvasWrapper" title="Click to Play / Pause &amp; Unlock Audio">
+        <canvas id="simCanvas" width="1080" height="1920"></canvas>
+        <div class="audio-hint visible" id="audioHint">Click anywhere or press Play to start audio</div>
+      </div>
+    </main>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div>
+          <a class="back-link" href="../../index.html">&larr; All Simulations</a>
+          <h1>Tongue Drum Field</h1>
+        </div>
+        <span>@resonanceloops</span>
+      </div>
+
+      <section class="group">
+        <div class="group-title">Playback &amp; Recording</div>
+        <div class="btn-row">
+          <button id="play" class="primary">Play</button>
+          <button id="resetBtn">Reset</button>
+          <button id="randomSeedBtn">Randomize</button>
+        </div>
+        <button id="recordBtn" class="record">Record &amp; Download WebM</button>
+        <div class="control">
+          <div class="control-head"><span>Hook Title</span></div>
+          <input type="text" id="hookTitleInput" placeholder="Gold vs Cyan: Who unlocks & escapes the drum first?" />
+        </div>
+        <div class="toggle-row">
+          <label for="showHookToggle">Burn Hook Text into Canvas</label>
+          <input type="checkbox" id="showHookToggle" checked />
+        </div>
+        <div class="cta-box"><strong>Comment CTA:</strong> <span id="ctaText"></span></div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Goal &amp; Escape Levers</div>
+        <div class="control">
+          <div class="control-head"><span>Goal Mode</span></div>
+          <select id="goalModeSelect">
+            <option value="escape">Charge &amp; Escape Gate</option>
+            <option value="race">Tongue Territory Race</option>
+            <option value="endless">Endless Zen</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Tongues to Unlock Gate</span><span class="control-val" id="unlockCountVal">6</span></div>
+          <input type="range" id="unlockCount" min="3" max="12" step="1" value="6" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Exit Gap Size</span><span class="control-val" id="gapSizeVal">42°</span></div>
+          <input type="range" id="gapSize" min="18" max="80" step="2" value="42" />
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Drum Field Levers</div>
+        <div class="control">
+          <div class="control-head"><span>Boundary Shape</span></div>
+          <select id="boundarySelect">
+            <option value="circle">Circle</option>
+            <option value="hexagon">Hexagon</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Tongue Nodes</span><span class="control-val" id="nodeCountVal">13</span></div>
+          <input type="range" id="nodeCount" min="7" max="17" step="1" value="13" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Field Radius</span><span class="control-val" id="fieldRadiusVal">430px</span></div>
+          <input type="range" id="fieldRadius" min="320" max="470" step="10" value="430" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Drum Rotation Speed</span><span class="control-val" id="rotSpeedVal">0.35 rad/s</span></div>
+          <input type="range" id="rotSpeed" min="-2.0" max="2.0" step="0.05" value="0.35" />
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Ball &amp; Physics Levers</div>
+        <div class="control">
+          <div class="control-head"><span>Ball Count</span><span class="control-val" id="ballCountVal">2</span></div>
+          <input type="range" id="ballCount" min="1" max="8" step="1" value="2" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Ball Radius</span><span class="control-val" id="ballRadiusVal">15px</span></div>
+          <input type="range" id="ballRadius" min="8" max="24" step="1" value="15" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Gravity</span><span class="control-val" id="gravityVal">110 px/s²</span></div>
+          <input type="range" id="gravity" min="-200" max="450" step="10" value="110" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Bounciness (Restitution)</span><span class="control-val" id="restitutionVal">0.94</span></div>
+          <input type="range" id="restitution" min="0.70" max="1.08" step="0.01" value="0.94" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Motion Tail Length</span><span class="control-val" id="tailLengthVal">20 frames</span></div>
+          <input type="range" id="tailLength" min="0" max="45" step="1" value="20" />
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Audio &amp; Visual Polish</div>
+        <div class="control">
+          <div class="control-head"><span>Scale Preset</span></div>
+          <select id="scaleSelect">
+            <option value="pentatonic_major">Pentatonic Major</option>
+            <option value="pentatonic_minor">Pentatonic Minor</option>
+            <option value="hirajoshi">Hirajoshi (Japanese)</option>
+            <option value="ryukyu">Ryukyu (Okinawan)</option>
+            <option value="lydian">Lydian Dream</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Color Palette</span></div>
+          <select id="paletteSelect">
+            <option value="0">Emerald Teal</option>
+            <option value="1">Warm Sunset</option>
+            <option value="2">Bamboo Forest</option>
+          </select>
+        </div>
+        <div class="toggle-row">
+          <label for="particlesToggle">Impact Particle Burst</label>
+          <input type="checkbox" id="particlesToggle" checked />
+        </div>
+      </section>
+    </aside>
+  </div>
+  <script>
+    window.SIMULATION_KIND = 'tongue-drum';
+    window.SIMULATION_DEFAULT_SETUP = {
+      seed: 1042,
+      title: 'Guess which ball unlocks & escapes the spinning drum first — comment!',
+      cta: 'Did you guess the winning ball before the gate opened? Comment below!',
+      config: {
+        goalMode: 'escape',
+        unlockCount: 4,
+        gapSize: 58,
+        nodeCount: 11,
+        fieldRadius: 420,
+        boundary: 'circle',
+        rotSpeed: 0.45,
+        ballCount: 3,
+        ballRadius: 15,
+        gravity: 110,
+        restitution: 0.94,
+        tailLength: 20,
+        scale: 'pentatonic_major',
+        scaleOffset: 0,
+        palette: 0,
+        particles: true
+      }
+    };
+  </script>
+  <script src="../shared/simulation-runtime.js"></script>
+  <script src="../shared/controls-collapse.js"></script>
+</body>
+</html>

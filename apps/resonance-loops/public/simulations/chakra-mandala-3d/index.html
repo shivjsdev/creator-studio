@@ -1,0 +1,1761 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chakra Mandala Stack 3D — Resonance Loops</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #05050a;
+      color: #edf4ff;
+      font: 13px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+    .stage-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(ellipse at 45% 48%, #151028, #05050a 74%);
+      min-width: 0;
+    }
+    .phone-frame {
+      position: relative;
+      height: min(92vh, 920px);
+      aspect-ratio: 9 / 16;
+      border: 1px solid #352f4d;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 90px #000c, 0 0 48px rgba(168, 85, 247, 0.12);
+      cursor: grab;
+      user-select: none;
+    }
+    .phone-frame:active { cursor: grabbing; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .audio-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: rgba(10, 8, 20, 0.86);
+      border: 1px solid #4c3f73;
+      color: #e9ddff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+      white-space: nowrap;
+    }
+    .audio-hint.visible { opacity: 1; }
+    .sidebar {
+      width: 356px;
+      flex-shrink: 0;
+      background: #0f0e1a;
+      border-left: 1px solid #26223d;
+      padding: 16px;
+      overflow-y: auto;
+      max-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid #26223d;
+      padding-bottom: 10px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; color: #d8b4fe; }
+    .brand span { font-size: 11px; color: #8c84a8; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #6ee7ff;
+      text-decoration: none;
+      margin-bottom: 4px;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .group {
+      background: #151426;
+      border: 1px solid #2b2747;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9e93c2;
+      font-weight: 700;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button, select, input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #3c3663;
+      border-radius: 8px;
+      background: #1d1b33;
+      color: #f4f1ff;
+      font: inherit;
+    }
+    button { cursor: pointer; font-weight: 600; transition: filter 0.15s; }
+    button:hover { filter: brightness(1.12); }
+    button.primary { background: #6d28d9; border-color: #a855f7; }
+    button.secondary { background: #1e2d47; border-color: #3b82f6; color: #dbeafe; }
+    button.record { background: #2c1638; border-color: #c084fc; color: #f3e8ff; }
+    button.recording { background: #6b1d2f; border-color: #ff4d6d; color: #ffe3e8; }
+    .control { display: flex; flex-direction: column; gap: 5px; }
+    .control-head { display: flex; justify-content: space-between; font-size: 12px; color: #d6d0eb; }
+    .control-val { color: #d8b4fe; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: #c084fc; cursor: pointer; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #d6d0eb;
+    }
+    .toggle-row input { accent-color: #c084fc; width: 16px; height: 16px; cursor: pointer; }
+    .cta-box {
+      font-size: 12px;
+      color: #bab2d4;
+      background: #0e0d1a;
+      border: 1px solid #26223d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.4;
+    }
+    .sidebar-toggle {
+      display: none;
+      position: fixed;
+      right: 12px;
+      top: 12px;
+      z-index: 20;
+      width: auto;
+      padding: 8px 12px;
+      background: #151426;
+      border: 1px solid #443c6b;
+    }
+    @media (max-width: 900px) {
+      .sidebar-toggle { display: block; }
+      .sidebar {
+        position: fixed;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 15;
+        transform: translateX(100%);
+        transition: transform 0.2s;
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <button class="sidebar-toggle" id="sidebarToggle">Controls</button>
+  <div class="app-shell">
+    <main class="stage-area">
+      <div class="phone-frame" id="canvasWrapper" title="Click to Play / Pause • Drag to Orbit 3D Camera">
+        <canvas id="simCanvas" width="1080" height="1920"></canvas>
+        <div class="audio-hint visible" id="audioHint">Click or press Play • Drag to orbit in 3D</div>
+      </div>
+    </main>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div>
+          <a class="back-link" href="../../index.html">&larr; All Simulations</a>
+          <h1>Chakra Mandala Stack 3D</h1>
+        </div>
+        <span>@resonanceloops</span>
+      </div>
+
+      <section class="group">
+        <div class="group-title">Playback &amp; Recording</div>
+        <div class="btn-row">
+          <button id="play" class="primary">Play</button>
+          <button id="resetBtn">Reset</button>
+          <button id="randomSeedBtn">Remix</button>
+        </div>
+        <div class="btn-row-2">
+          <button id="topViewBtn" class="secondary">Toggle Top View</button>
+          <button id="recordBtn" class="record">Record WebM</button>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Daily Preset</span></div>
+          <select id="presetSelect"></select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Hook Title</span></div>
+          <input type="text" id="hookTitleInput" placeholder="You've only ever seen mandalas from the front." />
+        </div>
+        <div class="toggle-row">
+          <label for="showHookToggle">Burn Hook Text into Canvas</label>
+          <input type="checkbox" id="showHookToggle" checked />
+        </div>
+        <div class="cta-box"><strong>Comment CTA:</strong> <span id="ctaText"></span></div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Camera Ascent &amp; Framing</div>
+        <div class="control">
+          <div class="control-head"><span>Camera Path</span></div>
+          <select id="cameraModeSelect">
+            <option value="ascend_reveal">Bottom &rarr; Top + Crown Reveal</option>
+            <option value="ascend_loop">Continuous Bottom &rarr; Top</option>
+            <option value="pendulum">Pendulum (Bottom &harr; Top)</option>
+            <option value="top_kaleidoscope">Top-Down Kaleidoscope</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Ascent Duration</span><span class="control-val" id="durationVal">14.0s</span></div>
+          <input type="range" id="duration" min="8" max="28" step="1" value="14" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Camera Distance</span><span class="control-val" id="camDistVal">7.4</span></div>
+          <input type="range" id="camDist" min="4.5" max="10.5" step="0.1" value="7.4" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Horizontal Orbit</span><span class="control-val" id="orbitSpeedVal">0.16 rad/s</span></div>
+          <input type="range" id="orbitSpeed" min="-0.6" max="0.6" step="0.02" value="0.16" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Layer Spacing</span><span class="control-val" id="layerSpacingVal">1.02</span></div>
+          <input type="range" id="layerSpacing" min="0.7" max="1.6" step="0.02" value="1.02" />
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Mandala Rotation &amp; Geometry</div>
+        <div class="control">
+          <div class="control-head"><span>Rotation Pattern</span></div>
+          <select id="rotationPatternSelect">
+            <option value="alternating">Alternating Harmonic</option>
+            <option value="accelerating">Accelerating Ascent</option>
+            <option value="golden">Golden Ratio Speeds</option>
+            <option value="counter_pairs">Counter-Rotating Pairs</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Rotation Speed</span><span class="control-val" id="rotSpeedVal">1.00x</span></div>
+          <input type="range" id="rotSpeed" min="0.2" max="2.5" step="0.05" value="1.0" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Glow Intensity</span><span class="control-val" id="glowVal">1.05</span></div>
+          <input type="range" id="glow" min="0.4" max="1.8" step="0.05" value="1.05" />
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Central Beam Pulse</span><span class="control-val" id="beamIntensityVal">1.00</span></div>
+          <input type="range" id="beamIntensity" min="0.0" max="1.6" step="0.05" value="1.0" />
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Color Palette &amp; Sound</div>
+        <div class="control">
+          <div class="control-head"><span>Color Spectrum</span></div>
+          <select id="paletteSelect">
+            <option value="chakra">7-Chakra Spectrum (Original)</option>
+            <option value="aurora">Cosmic Aurora</option>
+            <option value="biolum">Deep Bioluminescence</option>
+            <option value="solar">Golden Lotus</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head"><span>Harmonic Tuning</span></div>
+          <select id="tuningSelect">
+            <option value="solfeggio">Solfeggio (396–963 Hz)</option>
+            <option value="just_528">528 Hz Harmonic Series</option>
+            <option value="pentatonic">Crystal Pentatonic</option>
+          </select>
+        </div>
+        <div class="toggle-row">
+          <label for="showFreqToggle">Show Active Frequency Label</label>
+          <input type="checkbox" id="showFreqToggle" checked />
+        </div>
+        <div class="toggle-row">
+          <label for="showParticlesToggle">Ascending Energy Motes</label>
+          <input type="checkbox" id="showParticlesToggle" checked />
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const TAU = Math.PI * 2;
+      const PHI = (1 + Math.sqrt(5)) / 2;
+
+      // 7 Vertical Chakra Mandala Definitions (Bottom -> Top)
+      const BASE_LAYERS = [
+        {
+          id: 'root',
+          name: 'MULADHARA',
+          subtitle: 'Root',
+          petals: 4,
+          petalWidth: 0.72,
+          petalTip: 0.92,
+          petalBase: 0.24,
+          yantra: 'square',
+          radius: 2.38,
+          solfeggio: 396,
+          baseSpeed: 0.24,
+          dir: 1
+        },
+        {
+          id: 'sacral',
+          name: 'SVADHISTHANA',
+          subtitle: 'Sacral',
+          petals: 6,
+          petalWidth: 0.62,
+          petalTip: 0.90,
+          petalBase: 0.26,
+          yantra: 'crescent',
+          radius: 2.34,
+          solfeggio: 417,
+          baseSpeed: 0.36,
+          dir: -1
+        },
+        {
+          id: 'solar',
+          name: 'MANIPURA',
+          subtitle: 'Solar Plexus',
+          petals: 10,
+          petalWidth: 0.44,
+          petalTip: 0.91,
+          petalBase: 0.26,
+          yantra: 'down_triangle',
+          radius: 2.30,
+          solfeggio: 528,
+          baseSpeed: 0.48,
+          dir: 1
+        },
+        {
+          id: 'heart',
+          name: 'ANAHATA',
+          subtitle: 'Heart',
+          petals: 12,
+          petalWidth: 0.40,
+          petalTip: 0.91,
+          petalBase: 0.28,
+          yantra: 'hexagram',
+          radius: 2.32,
+          solfeggio: 639,
+          baseSpeed: 0.32,
+          dir: -1
+        },
+        {
+          id: 'throat',
+          name: 'VISHUDDHA',
+          subtitle: 'Throat',
+          petals: 16,
+          petalWidth: 0.32,
+          petalTip: 0.91,
+          petalBase: 0.26,
+          yantra: 'circle_triangle',
+          radius: 2.30,
+          solfeggio: 741,
+          baseSpeed: 0.56,
+          dir: 1
+        },
+        {
+          id: 'third_eye',
+          name: 'AJNA',
+          subtitle: 'Third Eye',
+          petals: 2,
+          petalWidth: 0.78,
+          petalTip: 0.92,
+          petalBase: 0.28,
+          yantra: 'ajna_triangle',
+          radius: 2.34,
+          solfeggio: 852,
+          baseSpeed: 0.28,
+          dir: -1
+        },
+        {
+          id: 'crown',
+          name: 'SAHASRARA',
+          subtitle: 'Crown',
+          petals: 32,
+          petalWidth: 0.22,
+          petalTip: 0.92,
+          petalBase: 0.22,
+          yantra: 'crown_lotus',
+          radius: 2.40,
+          solfeggio: 963,
+          baseSpeed: 0.64,
+          dir: 1
+        }
+      ];
+
+      // Color Palettes matching the 7 vertical layers (bottom -> top)
+      const PALETTES = {
+        chakra: {
+          bg: ['#020206', '#060511', '#090614'],
+          rimGold: '#f7d694',
+          layers: [
+            { core: '#ff4229', mid: '#d92818', outer: '#7a1109', glow: '#ff5233', edge: '#ff9a62' }, // Root Red
+            { core: '#ff991f', mid: '#e8680c', outer: '#7c2e04', glow: '#ffaa33', edge: '#ffd27a' }, // Sacral Orange
+            { core: '#ffe14d', mid: '#d9a416', outer: '#6b4d05', glow: '#ffea66', edge: '#fff3a8' }, // Solar Yellow
+            { core: '#3ef0a0', mid: '#17b874', outer: '#084f34', glow: '#5ef7b5', edge: '#b5ffe0' }, // Heart Emerald
+            { core: '#38d9ff', mid: '#1494db', outer: '#073f6b', glow: '#5ee4ff', edge: '#b5f3ff' }, // Throat Cyan
+            { core: '#6c7dff', mid: '#444fd1', outer: '#1d2169', glow: '#8596ff', edge: '#c7d0ff' }, // Third Eye Indigo
+            { core: '#c06bff', mid: '#8e38e8', outer: '#3f1273', glow: '#d18cff', edge: '#efd4ff' }  // Crown Violet
+          ]
+        },
+        aurora: {
+          bg: ['#02040a', '#060c1a', '#0c081c'],
+          rimGold: '#d8f3ff',
+          layers: [
+            { core: '#ff4d8d', mid: '#c41e65', outer: '#5e0a31', glow: '#ff6ba3', edge: '#ffc2da' },
+            { core: '#ff7e5f', mid: '#d44835', outer: '#661a14', glow: '#ff997a', edge: '#ffd4c7' },
+            { core: '#ffd166', mid: '#cca02b', outer: '#5e460d', glow: '#ffe18f', edge: '#fff2cc' },
+            { core: '#3bf0c2', mid: '#17a88e', outer: '#074a42', glow: '#66ffd8', edge: '#c4fff0' },
+            { core: '#38bdf8', mid: '#187cc2', outer: '#09355e', glow: '#6bd4ff', edge: '#c2eeff' },
+            { core: '#818cf8', mid: '#4f55c9', outer: '#212266', glow: '#a3abff', edge: '#d9dcff' },
+            { core: '#e879f9', mid: '#a638c7', outer: '#4b1161', glow: '#f29eff', edge: '#fad6ff' }
+          ]
+        },
+        biolum: {
+          bg: ['#010508', '#030d14', '#05131c'],
+          rimGold: '#99f6e4',
+          layers: [
+            { core: '#fb7185', mid: '#be294b', outer: '#540e20', glow: '#fda4af', edge: '#ffe4e6' },
+            { core: '#fbbf24', mid: '#c27b10', outer: '#573205', glow: '#fcd34d', edge: '#fef3c7' },
+            { core: '#a3e635', mid: '#65a30d', outer: '#2c4c05', glow: '#bef264', edge: '#ecfccb' },
+            { core: '#2dd4bf', mid: '#0d9488', outer: '#06423d', glow: '#5eead4', edge: '#ccfbf1' },
+            { core: '#22d3ee', mid: '#0284c7', outer: '#073c5e', glow: '#67e8f9', edge: '#cffafe' },
+            { core: '#60a5fa', mid: '#2563eb', outer: '#112a6b', glow: '#93c5fd', edge: '#dbeafe' },
+            { core: '#a78bfa', mid: '#7c3aed', outer: '#33156e', glow: '#c4b5fd', edge: '#ede9fe' }
+          ]
+        },
+        solar: {
+          bg: ['#070305', '#120709', '#190b0b'],
+          rimGold: '#fde68a',
+          layers: [
+            { core: '#ef4444', mid: '#b91c1c', outer: '#540a0a', glow: '#f87171', edge: '#fecaca' },
+            { core: '#f97316', mid: '#c2410c', outer: '#591b05', glow: '#fb923c', edge: '#fed7aa' },
+            { core: '#f59e0b', mid: '#b45309', outer: '#522404', glow: '#fbbf24', edge: '#fde68a' },
+            { core: '#eab308', mid: '#a16207', outer: '#4a2b04', glow: '#facc15', edge: '#fef08a' },
+            { core: '#fde047', mid: '#ca8a04', outer: '#5c3c02', glow: '#fef08a', edge: '#fefce8' },
+            { core: '#fda4af', mid: '#e11d48', outer: '#630c22', glow: '#fecdd3', edge: '#fff1f2' },
+            { core: '#f0abfc', mid: '#c026d3', outer: '#540d5e', glow: '#f5d0fe', edge: '#fdf4ff' }
+          ]
+        }
+      };
+
+      const TUNINGS = {
+        solfeggio: [396, 417, 528, 639, 741, 852, 963],
+        just_528: [264, 330, 396, 440, 528, 660, 792],
+        pentatonic: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33]
+      };
+
+      const DAILY_PRESETS = [
+        {
+          day: 1,
+          slug: 'seven-chakras-ascent',
+          title: "You've only ever seen mandalas from the front.",
+          cta: 'Which layer felt the most hypnotic as the camera climbed through it?',
+          targetDuration: 14,
+          config: {
+            cameraMode: 'ascend_reveal',
+            duration: 14,
+            camDist: 7.4,
+            orbitSpeed: 0.16,
+            layerSpacing: 1.02,
+            rotationPattern: 'alternating',
+            rotSpeed: 1.0,
+            glow: 1.08,
+            beamIntensity: 1.0,
+            palette: 'chakra',
+            tuning: 'solfeggio',
+            showHook: true,
+            showFreq: true,
+            showParticles: true
+          }
+        },
+        {
+          day: 2,
+          slug: 'golden-ratio-mandala-climb',
+          title: '7 counter-rotating mandalas aligned in 3D space',
+          cta: 'Watch the green emerald layer slice past the lens at halfway!',
+          targetDuration: 15,
+          config: {
+            cameraMode: 'ascend_reveal',
+            duration: 15,
+            camDist: 6.1,
+            orbitSpeed: -0.22,
+            layerSpacing: 1.14,
+            rotationPattern: 'golden',
+            rotSpeed: 1.25,
+            glow: 1.18,
+            beamIntensity: 1.15,
+            palette: 'chakra',
+            tuning: 'just_528',
+            showHook: true,
+            showFreq: true,
+            showParticles: true
+          }
+        },
+        {
+          day: 3,
+          slug: 'cosmic-aurora-pendulum',
+          title: 'Ascending through 7 harmonic light discs (528 Hz)',
+          cta: 'Wait for the Crown thousand-petal lotus at the top!',
+          targetDuration: 16,
+          config: {
+            cameraMode: 'pendulum',
+            duration: 16,
+            camDist: 6.6,
+            orbitSpeed: 0.24,
+            layerSpacing: 1.04,
+            rotationPattern: 'accelerating',
+            rotSpeed: 1.15,
+            glow: 1.22,
+            beamIntensity: 1.1,
+            palette: 'aurora',
+            tuning: 'pentatonic',
+            showHook: true,
+            showFreq: true,
+            showParticles: true
+          }
+        },
+        {
+          day: 4,
+          slug: 'bioluminescent-spine-ascent',
+          title: 'What 7 rotating mandalas look like from bottom to top',
+          cta: 'Comment your favorite color layer from 1 (bottom) to 7 (top)!',
+          targetDuration: 14,
+          config: {
+            cameraMode: 'ascend_reveal',
+            duration: 14,
+            camDist: 6.0,
+            orbitSpeed: 0.18,
+            layerSpacing: 1.12,
+            rotationPattern: 'counter_pairs',
+            rotSpeed: 1.35,
+            glow: 1.15,
+            beamIntensity: 1.2,
+            palette: 'biolum',
+            tuning: 'solfeggio',
+            showHook: true,
+            showFreq: true,
+            showParticles: true
+          }
+        },
+        {
+          day: 5,
+          slug: 'crown-kaleidoscope-tunnel',
+          title: 'Looking straight down 7 counter-rotating mandalas',
+          cta: 'Follow @resonanceloops for daily 3D geometric soundscapes!',
+          targetDuration: 14,
+          config: {
+            cameraMode: 'top_kaleidoscope',
+            duration: 14,
+            camDist: 6.8,
+            orbitSpeed: 0.14,
+            layerSpacing: 1.0,
+            rotationPattern: 'golden',
+            rotSpeed: 1.1,
+            glow: 1.15,
+            beamIntensity: 0.95,
+            palette: 'solar',
+            tuning: 'just_528',
+            showHook: true,
+            showFreq: true,
+            showParticles: true
+          }
+        }
+      ];
+
+      const DEFAULT_SETUP = {
+        seed: 1001,
+        title: DAILY_PRESETS[0].title,
+        cta: DAILY_PRESETS[0].cta,
+        config: { ...DAILY_PRESETS[0].config }
+      };
+
+      function seeded(seed) {
+        let s = (Number(seed) || 1) >>> 0;
+        return () => {
+          s = (s + 0x6D2B79F5) >>> 0;
+          let t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function smoothstep(t) {
+        const c = clamp(t, 0, 1);
+        return c * c * (3 - 2 * c);
+      }
+      function smootherstep(t) {
+        const c = clamp(t, 0, 1);
+        return c * c * c * (c * (c * 6 - 15) + 10);
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const n = parseInt(clean, 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+
+      function rgba(hex, a) {
+        const { r, g, b } = hexToRgb(hex);
+        return `rgba(${r},${g},${b},${clamp(a, 0, 1).toFixed(4)})`;
+      }
+
+      // ---- Simulation State ----
+      const state = {
+        seed: DEFAULT_SETUP.seed,
+        title: DEFAULT_SETUP.title,
+        cta: DEFAULT_SETUP.cta,
+        config: { ...DEFAULT_SETUP.config },
+        running: false,
+        elapsed: 0,
+        completed: false,
+        hits: 0,
+        activeLayerIndex: 0,
+        lastTriggeredLayer: -1,
+        manualTopView: false,
+        manualOrbit: { azOffset: 0, elevOffset: 0 },
+        layers: [],
+        particles: [],
+        beamPulses: [],
+        stars: [],
+        audioCtx: null,
+        masterGain: null,
+        droneOsc: null,
+        droneGain: null,
+        mediaDest: null,
+        recorder: null,
+        chunks: []
+      };
+
+      function computeLayerSpeeds(pattern) {
+        return BASE_LAYERS.map((layer, idx) => {
+          const sign = idx % 2 === 0 ? 1 : -1;
+          if (pattern === 'accelerating') {
+            return (0.16 + idx * 0.11) * sign;
+          }
+          if (pattern === 'golden') {
+            const g = Math.pow(PHI, (idx % 4) * 0.65) * 0.22;
+            return g * sign;
+          }
+          if (pattern === 'counter_pairs') {
+            const pairSign = (Math.floor(idx / 2) % 2 === 0) ? sign : -sign;
+            return (0.24 + (idx % 3) * 0.16) * pairSign;
+          }
+          // alternating harmonic
+          return layer.baseSpeed * layer.dir;
+        });
+      }
+
+      function buildScene() {
+        const rng = seeded(state.seed);
+        const c = state.config;
+        const pal = PALETTES[c.palette] || PALETTES.chakra;
+        const speeds = computeLayerSpeeds(c.rotationPattern || 'alternating');
+        const spacing = c.layerSpacing ?? 1.08;
+        const midIdx = (BASE_LAYERS.length - 1) / 2;
+
+        state.layers = BASE_LAYERS.map((base, idx) => {
+          const colors = pal.layers[idx % pal.layers.length];
+          return {
+            ...base,
+            index: idx,
+            y: (idx - midIdx) * spacing,
+            angle: rng() * TAU,
+            innerAngle: rng() * TAU,
+            midAngle: rng() * TAU,
+            angularVel: speeds[idx],
+            colors,
+            pulse: 0
+          };
+        });
+
+        // Subtle cosmic starfield
+        state.stars = [];
+        for (let i = 0; i < 85; i++) {
+          state.stars.push({
+            x: rng() * W,
+            y: rng() * H,
+            r: 0.7 + rng() * 1.6,
+            alpha: 0.12 + rng() * 0.35,
+            phase: rng() * TAU,
+            twinkle: 0.6 + rng() * 1.4
+          });
+        }
+
+        // Ascending 3D energy motes around the stack
+        const yMin = state.layers[0].y - 1.2;
+        const yMax = state.layers[state.layers.length - 1].y + 1.2;
+        state.particles = [];
+        for (let i = 0; i < 72; i++) {
+          const angle = rng() * TAU;
+          const rad = 0.25 + rng() * 2.55;
+          state.particles.push({
+            angle,
+            rad,
+            y: lerp(yMin, yMax, rng()),
+            vy: 0.28 + rng() * 0.55,
+            vr: (rng() - 0.5) * 0.45,
+            size: 1.5 + rng() * 3.0,
+            alpha: 0.25 + rng() * 0.55,
+            yMin,
+            yMax
+          });
+        }
+
+        // Central spine energy pulses climbing bottom -> top
+        state.beamPulses = [];
+        for (let i = 0; i < 5; i++) {
+          state.beamPulses.push({
+            t: i / 5,
+            speed: 0.22 + rng() * 0.08
+          });
+        }
+
+        state.elapsed = 0;
+        state.completed = false;
+        state.hits = 0;
+        state.activeLayerIndex = 0;
+        state.lastTriggeredLayer = -1;
+      }
+
+      // ---- Procedural Web Audio (Crystal Bowl / Solfeggio Harmonics) ----
+      function initAudio() {
+        if (state.audioCtx) {
+          if (state.audioCtx.state === 'suspended') state.audioCtx.resume().catch(() => {});
+          return;
+        }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ac = new AudioCtx();
+          const master = ac.createGain();
+          master.gain.value = 0.26;
+          master.connect(ac.destination);
+
+          const dest = ac.createMediaStreamDestination();
+          master.connect(dest);
+
+          // Soft ambient harmonic drone
+          const droneGain = ac.createGain();
+          droneGain.gain.value = 0.0001;
+          droneGain.connect(master);
+
+          const droneOsc = ac.createOscillator();
+          droneOsc.type = 'sine';
+          droneOsc.frequency.value = 132;
+          droneOsc.connect(droneGain);
+          droneOsc.start();
+
+          state.audioCtx = ac;
+          state.masterGain = master;
+          state.droneOsc = droneOsc;
+          state.droneGain = droneGain;
+          state.mediaDest = dest;
+        } catch {
+          // Audio unavailable in headless environments
+        }
+      }
+
+      function playLayerChime(layerIdx) {
+        if (!state.audioCtx || state.audioCtx.state !== 'running') return;
+        const ac = state.audioCtx;
+        const now = ac.currentTime;
+        const freqs = TUNINGS[state.config.tuning] || TUNINGS.solfeggio;
+        const freq = freqs[layerIdx % freqs.length];
+
+        // Primary crystal bowl tone + fifth/octave shimmer
+        const partials = [
+          { ratio: 1.0, amp: 0.24, decay: 2.8, type: 'sine' },
+          { ratio: 2.0, amp: 0.08, decay: 1.9, type: 'sine' },
+          { ratio: 2.996, amp: 0.035, decay: 1.3, type: 'triangle' }
+        ];
+
+        partials.forEach((p) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = p.type;
+          osc.frequency.setValueAtTime(freq * p.ratio, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(p.amp, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+          osc.connect(gain);
+          gain.connect(state.masterGain);
+          osc.start(now);
+          osc.stop(now + p.decay + 0.05);
+        });
+
+        // Gently shift warm sub-drone to match layer
+        if (state.droneOsc && state.droneGain) {
+          const subFreq = freq * 0.25;
+          state.droneOsc.frequency.setTargetAtTime(subFreq, now, 0.35);
+          state.droneGain.gain.setTargetAtTime(0.11, now, 0.4);
+        }
+      }
+
+      // ---- 3D Camera & Projection ----
+      function getCameraState() {
+        const c = state.config;
+        const duration = Math.max(4, c.duration || 14);
+        const rawT = state.elapsed / duration;
+        const spacing = c.layerSpacing ?? 1.08;
+        const halfStack = ((BASE_LAYERS.length - 1) / 2) * spacing;
+        const bottomY = -halfStack;
+        const topY = halfStack;
+        const dist = c.camDist || 6.4;
+        const mode = state.manualTopView ? 'top_kaleidoscope' : (c.cameraMode || 'ascend_reveal');
+
+        let camY = 0;
+        let lookY = 0;
+        let radius = dist;
+        let azimuth = state.elapsed * (c.orbitSpeed ?? 0.16) + state.manualOrbit.azOffset;
+        let elevBias = state.manualOrbit.elevOffset;
+
+        if (mode === 'top_kaleidoscope') {
+          camY = topY + dist * 1.15;
+          lookY = 0;
+          radius = 0.55;
+        } else if (mode === 'pendulum') {
+          const u = 0.5 - 0.5 * Math.cos(rawT * TAU);
+          camY = lerp(bottomY - 1.05, topY + 1.55, u);
+          lookY = lerp(bottomY + 0.75, topY - 0.55, u);
+          radius = dist * lerp(0.96, 1.05, Math.sin(u * Math.PI));
+        } else if (mode === 'ascend_loop') {
+          const u = rawT % 1;
+          const eased = smootherstep(u);
+          camY = lerp(bottomY - 1.15, topY + 1.85, eased);
+          lookY = lerp(bottomY + 0.85, topY - 0.75, eased);
+        } else {
+          // ascend_reveal (default): cinematic bottom -> top glide, finishing with an elevated crown look-down
+          const climbT = clamp(rawT / 0.84, 0, 1);
+          const revealT = clamp((rawT - 0.84) / 0.16, 0, 1);
+          const climbEase = smootherstep(climbT);
+          const revealEase = smootherstep(revealT);
+
+          const baseCamY = lerp(bottomY - 1.15, topY + 1.65, climbEase);
+          const baseLookY = lerp(bottomY + 0.25, topY - 0.35, climbEase);
+
+          camY = lerp(baseCamY, topY + 3.85, revealEase);
+          lookY = lerp(baseLookY, 0.2, revealEase);
+          radius = lerp(dist, dist * 0.64, revealEase);
+        }
+
+        // Apply manual vertical drag offset
+        camY += elevBias * 3.0;
+
+        const camX = Math.sin(azimuth) * radius;
+        const camZ = Math.cos(azimuth) * radius;
+
+        // Build right-handed lookAt basis
+        let fx = -camX;
+        let fy = lookY - camY;
+        let fz = -camZ;
+        const flen = Math.hypot(fx, fy, fz) || 1;
+        fx /= flen; fy /= flen; fz /= flen;
+
+        // World up = (0, 1, 0), handle near-vertical look
+        let ux = 0, uy = 1, uz = 0;
+        if (Math.abs(fy) > 0.985) {
+          ux = -Math.sin(azimuth);
+          uy = 0;
+          uz = -Math.cos(azimuth);
+        }
+
+        // right = normalize(forward x up)
+        let rx = fy * uz - fz * uy;
+        let ry = fz * ux - fx * uz;
+        let rz = fx * uy - fy * ux;
+        const rlen = Math.hypot(rx, ry, rz) || 1;
+        rx /= rlen; ry /= rlen; rz /= rlen;
+
+        // trueUp = right x forward
+        const tux = ry * fz - rz * fy;
+        const tuy = rz * fx - rx * fz;
+        const tuz = rx * fy - ry * fx;
+
+        const focal = W * 1.12;
+        const cx = W * 0.5;
+        const cy = H * 0.51;
+
+        function project(x, y, z) {
+          const dx = x - camX;
+          const dy = y - camY;
+          const dz = z - camZ;
+          const vz = dx * fx + dy * fy + dz * fz;
+          if (vz <= 0.15) return null;
+          const vx = dx * rx + dy * ry + dz * rz;
+          const vy = dx * tux + dy * tuy + dz * tuz;
+          const scale = focal / vz;
+          return {
+            x: cx + vx * scale,
+            y: cy - vy * scale,
+            z: vz,
+            scale
+          };
+        }
+
+        return { camX, camY, camZ, lookY, project, focal, cx, cy };
+      }
+
+      // ---- 3D Mandala Geometry Drawing ----
+      function trace3DLoop(cam, points3D, close = true) {
+        let started = false;
+        ctx.beginPath();
+        for (let i = 0; i < points3D.length; i++) {
+          const p = cam.project(points3D[i][0], points3D[i][1], points3D[i][2]);
+          if (!p) continue;
+          if (!started) {
+            ctx.moveTo(p.x, p.y);
+            started = true;
+          } else {
+            ctx.lineTo(p.x, p.y);
+          }
+        }
+        if (close && started) ctx.closePath();
+        return started;
+      }
+
+      function buildRingPoints(y, radius, angleOffset, segments = 72) {
+        const pts = [];
+        for (let i = 0; i < segments; i++) {
+          const a = angleOffset + (i / segments) * TAU;
+          pts.push([Math.cos(a) * radius, y, Math.sin(a) * radius]);
+        }
+        return pts;
+      }
+
+      // Smooth organic lotus petal in 3D horizontal plane
+      function buildLotusPetalPoints(y, rBase, rTip, centerAngle, halfAngularWidth, steps = 10) {
+        const pts = [];
+        // Left flank from base to tip
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          // Lotus curve: swells gracefully in the middle, tapers to a gentle point at the tip
+          const r = lerp(rBase, rTip, t);
+          const bulge = Math.sin(Math.pow(t, 0.78) * Math.PI);
+          const a = centerAngle - halfAngularWidth * bulge;
+          pts.push([Math.cos(a) * r, y, Math.sin(a) * r]);
+        }
+        // Right flank from tip back to base
+        for (let i = steps - 1; i >= 0; i--) {
+          const t = i / steps;
+          const r = lerp(rBase, rTip, t);
+          const bulge = Math.sin(Math.pow(t, 0.78) * Math.PI);
+          const a = centerAngle + halfAngularWidth * bulge;
+          pts.push([Math.cos(a) * r, y, Math.sin(a) * r]);
+        }
+        return pts;
+      }
+
+      function drawMandalaLayer(layer, cam, pal) {
+        const c = state.config;
+        const glowMul = c.glow ?? 1.05;
+        const centerProj = cam.project(0, layer.y, 0);
+        if (!centerProj) return;
+
+        // Calculate how edge-on the layer is (0 = perfectly edge-on, 1 = face-on)
+        const dy = Math.abs(cam.camY - layer.y);
+        const horizDist = Math.hypot(cam.camX, cam.camZ);
+        const tilt = clamp(dy / (Math.hypot(dy, horizDist) || 1), 0, 1);
+        const edgeGlowBoost = Math.pow(1 - tilt, 3.0);
+        const pulseBoost = 1 + layer.pulse * 0.45;
+        const R = layer.radius;
+        const col = layer.colors;
+
+        // 1. Soft radial atmospheric aura behind the disc
+        const auraR = R * centerProj.scale * 1.48;
+        const auraYScale = Math.max(0.14, tilt * 0.85 + 0.12);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(centerProj.x, centerProj.y);
+        ctx.scale(1, auraYScale);
+        const auraGrad = ctx.createRadialGradient(0, 0, auraR * 0.05, 0, 0, auraR);
+        auraGrad.addColorStop(0, rgba(col.glow, 0.24 * glowMul * pulseBoost));
+        auraGrad.addColorStop(0.45, rgba(col.mid, 0.14 * glowMul * pulseBoost));
+        auraGrad.addColorStop(1, rgba(col.outer, 0));
+        ctx.fillStyle = auraGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, auraR, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+
+        // 2. Translucent glowing disc base fill
+        const outerRingPts = buildRingPoints(layer.y, R, layer.angle, 72);
+        if (trace3DLoop(cam, outerRingPts, true)) {
+          ctx.save();
+          const discR = R * centerProj.scale;
+          const discGrad = ctx.createRadialGradient(
+            centerProj.x, centerProj.y, discR * 0.04,
+            centerProj.x, centerProj.y, discR * 1.05
+          );
+          discGrad.addColorStop(0, rgba(col.core, 0.22 * pulseBoost));
+          discGrad.addColorStop(0.55, rgba(col.mid, 0.18));
+          discGrad.addColorStop(0.92, rgba(col.outer, 0.28));
+          discGrad.addColorStop(1, rgba(col.glow, 0.18));
+          ctx.fillStyle = discGrad;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3. Petals (with Crown multi-tier support and Ajna twin wings)
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        const drawPetalTier = (count, rBase, rTip, widthFactor, angleOffset, alphaMul, steps = 9) => {
+          const halfW = (Math.PI / Math.max(2, count)) * widthFactor;
+          for (let i = 0; i < count; i++) {
+            const a = angleOffset + (i / count) * TAU;
+            const pts = buildLotusPetalPoints(layer.y, rBase, rTip, a, halfW, steps);
+            if (!trace3DLoop(cam, pts, true)) continue;
+
+            const tipX = Math.cos(a) * rTip;
+            const tipZ = Math.sin(a) * rTip;
+            const tipProj = cam.project(tipX, layer.y, tipZ);
+            if (tipProj) {
+              const pGrad = ctx.createLinearGradient(centerProj.x, centerProj.y, tipProj.x, tipProj.y);
+              pGrad.addColorStop(0, rgba(col.core, 0.14 * alphaMul * glowMul));
+              pGrad.addColorStop(0.55, rgba(col.mid, 0.42 * alphaMul * glowMul * pulseBoost));
+              pGrad.addColorStop(0.88, rgba(col.core, 0.56 * alphaMul * glowMul * pulseBoost));
+              pGrad.addColorStop(1, rgba(col.edge, 0.38 * alphaMul * glowMul));
+              ctx.fillStyle = pGrad;
+              ctx.fill();
+            }
+
+            ctx.strokeStyle = rgba(col.edge, (0.34 + 0.25 * layer.pulse) * alphaMul);
+            ctx.lineWidth = Math.max(1.0, centerProj.scale * 0.0085);
+            ctx.stroke();
+          }
+        };
+
+        if (layer.yantra === 'crown_lotus') {
+          // 3 counter-rotating tiers of the thousand-petal Crown lotus
+          drawPetalTier(32, R * 0.52, R * 0.93, 0.88, layer.angle, 0.72, 7);
+          drawPetalTier(24, R * 0.32, R * 0.70, 0.90, layer.midAngle, 0.85, 7);
+          drawPetalTier(16, R * 0.16, R * 0.46, 0.86, layer.innerAngle, 0.95, 7);
+        } else if (layer.yantra === 'ajna_triangle') {
+          // Two large luminous wing petals + subtle secondary aura petals
+          drawPetalTier(2, R * 0.28, R * 0.92, 0.34, layer.angle, 0.95, 14);
+          drawPetalTier(2, R * 0.32, R * 0.72, 0.20, layer.angle, 0.55, 10);
+        } else {
+          // Primary lotus tier + subtle offset inner halo petals for depth
+          drawPetalTier(layer.petals, R * layer.petalBase, R * layer.petalTip, layer.petalWidth, layer.angle, 0.92, 10);
+          if (layer.petals >= 6) {
+            drawPetalTier(
+              layer.petals,
+              R * (layer.petalBase * 0.92),
+              R * (layer.petalTip * 0.74),
+              layer.petalWidth * 0.72,
+              layer.angle + Math.PI / layer.petals,
+              0.42,
+              8
+            );
+          }
+        }
+        ctx.restore();
+
+        // 4. Inner Sacred Geometry (Yantra)
+        drawInnerYantra(layer, cam, pal, centerProj, R, pulseBoost);
+
+        // 5. Outer Double Luminous Rim Rings (warm gold + chakra neon)
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const innerRimPts = buildRingPoints(layer.y, R * 0.94, layer.angle, 72);
+        if (trace3DLoop(cam, innerRimPts, true)) {
+          ctx.strokeStyle = rgba(col.glow, clamp((0.68 + edgeGlowBoost * 0.32) * glowMul, 0, 1));
+          ctx.lineWidth = Math.max(1.5, centerProj.scale * (0.015 + edgeGlowBoost * 0.012));
+          ctx.stroke();
+        }
+        if (trace3DLoop(cam, outerRingPts, true)) {
+          ctx.strokeStyle = rgba(pal.rimGold, clamp((0.55 + edgeGlowBoost * 0.45) * glowMul, 0, 1));
+          ctx.lineWidth = Math.max(1.4, centerProj.scale * (0.013 + edgeGlowBoost * 0.014));
+          ctx.stroke();
+        }
+
+        // Extra razor-sharp horizontal light flare when viewed nearly edge-on
+        if (edgeGlowBoost > 0.18) {
+          const edgeHalfW = R * centerProj.scale * 1.06;
+          const flareGrad = ctx.createLinearGradient(
+            centerProj.x - edgeHalfW, centerProj.y,
+            centerProj.x + edgeHalfW, centerProj.y
+          );
+          flareGrad.addColorStop(0, rgba(col.glow, 0));
+          flareGrad.addColorStop(0.2, rgba(col.edge, 0.55 * edgeGlowBoost * glowMul));
+          flareGrad.addColorStop(0.5, rgba('#ffffff', 0.88 * edgeGlowBoost * glowMul));
+          flareGrad.addColorStop(0.8, rgba(col.edge, 0.55 * edgeGlowBoost * glowMul));
+          flareGrad.addColorStop(1, rgba(col.glow, 0));
+          ctx.strokeStyle = flareGrad;
+          ctx.lineWidth = Math.max(2.5, centerProj.scale * 0.032 * edgeGlowBoost);
+          ctx.beginPath();
+          ctx.moveTo(centerProj.x - edgeHalfW, centerProj.y);
+          ctx.lineTo(centerProj.x + edgeHalfW, centerProj.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawInnerYantra(layer, cam, pal, centerProj, R, pulseBoost) {
+        const col = layer.colors;
+        const innerR = R * 0.30;
+        const lw = Math.max(1.2, centerProj.scale * 0.011);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        // Inner framing circle
+        const circlePts = buildRingPoints(layer.y, innerR, layer.innerAngle, 48);
+        if (trace3DLoop(cam, circlePts, true)) {
+          ctx.fillStyle = rgba(col.outer, 0.32);
+          ctx.fill();
+          ctx.strokeStyle = rgba(pal.rimGold, 0.65);
+          ctx.lineWidth = lw;
+          ctx.stroke();
+        }
+
+        const drawPoly = (sides, radius, rotOffset) => {
+          const pts = [];
+          for (let i = 0; i < sides; i++) {
+            const a = rotOffset + (i / sides) * TAU;
+            pts.push([Math.cos(a) * radius, layer.y, Math.sin(a) * radius]);
+          }
+          if (trace3DLoop(cam, pts, true)) {
+            ctx.fillStyle = rgba(col.core, 0.24 * pulseBoost);
+            ctx.fill();
+            ctx.strokeStyle = rgba(col.edge, 0.85);
+            ctx.lineWidth = lw * 1.15;
+            ctx.stroke();
+          }
+        };
+
+        if (layer.yantra === 'square') {
+          drawPoly(4, innerR * 0.72, layer.innerAngle + Math.PI / 4);
+        } else if (layer.yantra === 'crescent') {
+          const c1 = buildRingPoints(layer.y, innerR * 0.66, layer.innerAngle, 36);
+          if (trace3DLoop(cam, c1, true)) {
+            ctx.strokeStyle = rgba(col.edge, 0.78);
+            ctx.lineWidth = lw;
+            ctx.stroke();
+          }
+          const c2 = buildRingPoints(layer.y, innerR * 0.38, layer.innerAngle, 28);
+          if (trace3DLoop(cam, c2, true)) {
+            ctx.strokeStyle = rgba(pal.rimGold, 0.65);
+            ctx.lineWidth = lw * 0.85;
+            ctx.stroke();
+          }
+        } else if (layer.yantra === 'down_triangle' || layer.yantra === 'ajna_triangle') {
+          drawPoly(3, innerR * 0.78, layer.innerAngle + Math.PI / 2);
+        } else if (layer.yantra === 'hexagram') {
+          drawPoly(3, innerR * 0.78, layer.innerAngle + Math.PI / 2);
+          drawPoly(3, innerR * 0.78, layer.innerAngle - Math.PI / 2);
+        } else if (layer.yantra === 'circle_triangle') {
+          drawPoly(3, innerR * 0.78, layer.innerAngle + Math.PI / 2);
+          const cIn = buildRingPoints(layer.y, innerR * 0.42, layer.innerAngle, 32);
+          if (trace3DLoop(cam, cIn, true)) {
+            ctx.strokeStyle = rgba('#ffffff', 0.75);
+            ctx.lineWidth = lw * 0.9;
+            ctx.stroke();
+          }
+        } else if (layer.yantra === 'crown_lotus') {
+          const cIn = buildRingPoints(layer.y, innerR * 0.52, layer.innerAngle, 36);
+          if (trace3DLoop(cam, cIn, true)) {
+            ctx.strokeStyle = rgba('#ffffff', 0.82);
+            ctx.lineWidth = lw * 1.1;
+            ctx.stroke();
+          }
+        }
+
+        // Glowing bindu (center core dot)
+        const coreR = Math.max(4, centerProj.scale * 0.14 * pulseBoost);
+        const coreGrad = ctx.createRadialGradient(centerProj.x, centerProj.y, 0, centerProj.x, centerProj.y, coreR);
+        coreGrad.addColorStop(0, rgba('#ffffff', 0.95));
+        coreGrad.addColorStop(0.35, rgba(col.glow, 0.75));
+        coreGrad.addColorStop(1, rgba(col.glow, 0));
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.arc(centerProj.x, centerProj.y, coreR, 0, TAU);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawCentralBeam(cam) {
+        const beamAmt = state.config.beamIntensity ?? 1.0;
+        if (beamAmt <= 0.01 || state.layers.length < 2) return;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        const yStart = state.layers[0].y - 0.55;
+        const yEnd = state.layers[state.layers.length - 1].y + 0.55;
+
+        // Draw segmented vertical spine tinted by adjacent layers
+        const steps = 42;
+        for (let i = 0; i < steps; i++) {
+          const t0 = i / steps;
+          const t1 = (i + 1) / steps;
+          const y0 = lerp(yStart, yEnd, t0);
+          const y1 = lerp(yStart, yEnd, t1);
+          const p0 = cam.project(0, y0, 0);
+          const p1 = cam.project(0, y1, 0);
+          if (!p0 || !p1) continue;
+
+          const layerFloat = clamp(((t0 + t1) * 0.5) * (state.layers.length - 1), 0, state.layers.length - 1);
+          const lCol = state.layers[Math.round(layerFloat)].colors.glow;
+
+          // Wide soft aura
+          ctx.strokeStyle = rgba(lCol, 0.24 * beamAmt);
+          ctx.lineWidth = Math.max(6, p0.scale * 0.095);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+
+          // Crisp luminous white-tinted core
+          ctx.strokeStyle = rgba('#ffffff', 0.78 * beamAmt);
+          ctx.lineWidth = Math.max(1.8, p0.scale * 0.022);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+
+        // Ascending light pulses along the central beam
+        for (const pulse of state.beamPulses) {
+          const py = lerp(yStart, yEnd, pulse.t);
+          const pp = cam.project(0, py, 0);
+          if (!pp) continue;
+          const lIdx = clamp(Math.round(pulse.t * (state.layers.length - 1)), 0, state.layers.length - 1);
+          const lCol = state.layers[lIdx].colors.edge;
+          const pr = Math.max(8, pp.scale * 0.16);
+          const g = ctx.createRadialGradient(pp.x, pp.y, 0, pp.x, pp.y, pr);
+          g.addColorStop(0, rgba('#ffffff', 0.9 * beamAmt));
+          g.addColorStop(0.4, rgba(lCol, 0.55 * beamAmt));
+          g.addColorStop(1, rgba(lCol, 0));
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(pp.x, pp.y, pr, 0, TAU);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawParticles(cam) {
+        if (!state.config.showParticles) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const yMin = state.layers[0].y;
+        const yMax = state.layers[state.layers.length - 1].y;
+
+        for (const p of state.particles) {
+          const x = Math.cos(p.angle) * p.rad;
+          const z = Math.sin(p.angle) * p.rad;
+          const proj = cam.project(x, p.y, z);
+          if (!proj) continue;
+
+          const normY = clamp((p.y - yMin) / Math.max(0.01, yMax - yMin), 0, 1);
+          const lIdx = Math.round(normY * (state.layers.length - 1));
+          const lCol = state.layers[lIdx].colors.edge;
+          const r = clamp(p.size * (proj.scale / 220), 0.9, 6.0);
+
+          ctx.fillStyle = rgba(lCol, p.alpha * 0.72);
+          ctx.beginPath();
+          ctx.arc(proj.x, proj.y, r, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawHUD() {
+        const c = state.config;
+        const activeLayer = state.layers[state.activeLayerIndex] || state.layers[0];
+        const freqs = TUNINGS[c.tuning] || TUNINGS.solfeggio;
+        const activeFreq = Math.round(freqs[activeLayer.index % freqs.length]);
+
+        // Top Hook Title (respects 9:16 social safe zones)
+        if (c.showHook && state.title) {
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.font = '700 46px Georgia, "Times New Roman", serif';
+          const maxWidth = W - 120;
+          const words = state.title.split(' ');
+          const lines = [];
+          let line = '';
+          for (const w of words) {
+            const test = line ? `${line} ${w}` : w;
+            if (ctx.measureText(test).width > maxWidth && line) {
+              lines.push(line);
+              line = w;
+            } else {
+              line = test;
+            }
+          }
+          if (line) lines.push(line);
+
+          const startY = 92;
+          const lineH = 54;
+          lines.slice(0, 3).forEach((ln, idx) => {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+            ctx.fillText(ln, W * 0.5 + 2, startY + idx * lineH + 3);
+            ctx.fillStyle = '#f8f5ff';
+            ctx.fillText(ln, W * 0.5, startY + idx * lineH);
+          });
+          ctx.restore();
+        }
+
+        // Bottom Frequency & Active Layer Indicator
+        if (c.showFreq && activeLayer) {
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const baseY = H - 235;
+          ctx.font = '600 32px system-ui, -apple-system, sans-serif';
+          ctx.fillStyle = rgba(activeLayer.colors.edge, 0.92);
+          ctx.fillText(`${activeFreq} Hz`, W * 0.5, baseY);
+
+          ctx.font = '600 20px system-ui, -apple-system, sans-serif';
+          ctx.letterSpacing = '4px';
+          ctx.fillStyle = 'rgba(235, 228, 255, 0.72)';
+          ctx.fillText(`${activeLayer.name}  •  ${activeLayer.subtitle.toUpperCase()}`, W * 0.5, baseY + 38);
+
+          // 7-dot vertical progress indicator on left margin
+          const dotX = 54;
+          const dotStartY = H * 0.5 + 3 * 30;
+          for (let i = 0; i < state.layers.length; i++) {
+            const ly = dotStartY - i * 30;
+            const isActive = i === state.activeLayerIndex;
+            ctx.fillStyle = isActive ? state.layers[i].colors.glow : rgba(state.layers[i].colors.mid, 0.42);
+            ctx.beginPath();
+            ctx.arc(dotX, ly, isActive ? 6.5 : 3.5, 0, TAU);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      // ---- Simulation Step & Render ----
+      function step(dt) {
+        if (!state.running) return;
+        const c = state.config;
+        state.elapsed += dt;
+
+        const rotMul = c.rotSpeed ?? 1.0;
+        const speeds = computeLayerSpeeds(c.rotationPattern || 'alternating');
+
+        for (let i = 0; i < state.layers.length; i++) {
+          const layer = state.layers[i];
+          const w = speeds[i] * rotMul;
+          layer.angularVel = w;
+          layer.angle += w * dt;
+          layer.midAngle -= w * 0.62 * dt;
+          layer.innerAngle += w * 1.35 * dt;
+          layer.pulse = Math.max(0, layer.pulse - dt * 1.15);
+        }
+
+        // Update ascending beam pulses
+        for (const p of state.beamPulses) {
+          p.t = (p.t + p.speed * dt) % 1;
+        }
+
+        // Update ascending energy motes
+        for (const p of state.particles) {
+          p.y += p.vy * dt;
+          p.angle += p.vr * dt;
+          if (p.y > p.yMax) p.y = p.yMin;
+        }
+
+        // Determine which layer the camera is currently passing / focusing on
+        const cam = getCameraState();
+        let closestIdx = 0;
+        let closestDist = Infinity;
+        for (let i = 0; i < state.layers.length; i++) {
+          const d = Math.abs(state.layers[i].y - cam.camY);
+          if (d < closestDist) {
+            closestDist = d;
+            closestIdx = i;
+          }
+        }
+        state.activeLayerIndex = closestIdx;
+
+        if (closestIdx !== state.lastTriggeredLayer) {
+          state.lastTriggeredLayer = closestIdx;
+          state.layers[closestIdx].pulse = 1.0;
+          state.hits += 1;
+          playLayerChime(closestIdx);
+        }
+
+        // Mark completion for automated recording runs
+        const duration = Math.max(4, c.duration || 14);
+        if (state.elapsed >= duration && (c.cameraMode === 'ascend_reveal' || c.cameraMode === 'top_kaleidoscope')) {
+          state.completed = true;
+        }
+      }
+
+      function render() {
+        const pal = PALETTES[state.config.palette] || PALETTES.chakra;
+
+        // Deep dark cosmic background
+        const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.48, 80, W * 0.5, H * 0.5, H * 0.72);
+        bgGrad.addColorStop(0, pal.bg[1]);
+        bgGrad.addColorStop(0.55, pal.bg[2]);
+        bgGrad.addColorStop(1, pal.bg[0]);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle background stars
+        for (const s of state.stars) {
+          const tw = 0.65 + 0.35 * Math.sin(state.elapsed * s.twinkle + s.phase);
+          ctx.fillStyle = `rgba(230, 236, 255, ${(s.alpha * tw).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, TAU);
+          ctx.fill();
+        }
+
+        const cam = getCameraState();
+
+        // Draw central energy pillar first (additive glow blends seamlessly with discs)
+        drawCentralBeam(cam);
+
+        // Depth-sort layers back-to-front relative to camera
+        const sortedLayers = state.layers
+          .map((layer) => {
+            const p = cam.project(0, layer.y, 0);
+            return { layer, depth: p ? p.z : 9999 };
+          })
+          .sort((a, b) => b.depth - a.depth);
+
+        for (const item of sortedLayers) {
+          drawMandalaLayer(item.layer, cam, pal);
+        }
+
+        // Ascending stardust motes
+        drawParticles(cam);
+
+        // Title & frequency HUD
+        drawHUD();
+      }
+
+      // ---- Main Loop ----
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        step(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // ---- UI Wiring ----
+      const $ = (id) => document.getElementById(id);
+
+      function syncUI() {
+        const c = state.config;
+        const setVal = (id, val, lblId, fmt) => {
+          const el = $(id);
+          if (el) el.value = String(val);
+          if (lblId && $(lblId)) $(lblId).textContent = fmt ? fmt(val) : String(val);
+        };
+        const setCheck = (id, val) => { const el = $(id); if (el) el.checked = Boolean(val); };
+
+        setVal('hookTitleInput', state.title);
+        setCheck('showHookToggle', c.showHook !== false);
+        setVal('cameraModeSelect', c.cameraMode || 'ascend_reveal');
+        setVal('duration', c.duration ?? 14, 'durationVal', (v) => `${Number(v).toFixed(1)}s`);
+        setVal('camDist', c.camDist ?? 6.4, 'camDistVal', (v) => Number(v).toFixed(1));
+        setVal('orbitSpeed', c.orbitSpeed ?? 0.16, 'orbitSpeedVal', (v) => `${Number(v).toFixed(2)} rad/s`);
+        setVal('layerSpacing', c.layerSpacing ?? 1.08, 'layerSpacingVal', (v) => Number(v).toFixed(2));
+        setVal('rotationPatternSelect', c.rotationPattern || 'alternating');
+        setVal('rotSpeed', c.rotSpeed ?? 1.0, 'rotSpeedVal', (v) => `${Number(v).toFixed(2)}x`);
+        setVal('glow', c.glow ?? 1.05, 'glowVal', (v) => Number(v).toFixed(2));
+        setVal('beamIntensity', c.beamIntensity ?? 1.0, 'beamIntensityVal', (v) => Number(v).toFixed(2));
+        setVal('paletteSelect', c.palette || 'chakra');
+        setVal('tuningSelect', c.tuning || 'solfeggio');
+        setCheck('showFreqToggle', c.showFreq !== false);
+        setCheck('showParticlesToggle', c.showParticles !== false);
+        if ($('ctaText')) $('ctaText').textContent = state.cta || '';
+      }
+
+      function setConfig(payload) {
+        const next = payload || DEFAULT_SETUP;
+        state.seed = next.seed ?? state.seed ?? 1001;
+        state.title = next.title ?? state.title ?? '';
+        state.cta = next.cta ?? state.cta ?? '';
+        state.config = { ...DEFAULT_SETUP.config, ...(next.config || {}) };
+        state.manualTopView = false;
+        state.manualOrbit = { azOffset: 0, elevOffset: 0 };
+        buildScene();
+        syncUI();
+        render();
+      }
+
+      function togglePlay() {
+        initAudio();
+        state.running = !state.running;
+        if ($('play')) $('play').textContent = state.running ? 'Pause' : 'Play';
+        if ($('audioHint')) $('audioHint').classList.toggle('visible', !state.running);
+        if (state.running && state.lastTriggeredLayer === -1) {
+          state.lastTriggeredLayer = state.activeLayerIndex;
+          state.layers[state.activeLayerIndex].pulse = 1.0;
+          playLayerChime(state.activeLayerIndex);
+        }
+      }
+
+      function bindRange(id, lblId, key, { rebuild = false, fmt = (v) => String(v) } = {}) {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          const val = Number(el.value);
+          if (lblId && $(lblId)) $(lblId).textContent = fmt(val);
+          const nextConfig = { ...state.config, [key]: val };
+          if (rebuild) setConfig({ seed: state.seed, title: state.title, cta: state.cta, config: nextConfig });
+          else state.config = nextConfig;
+        });
+      }
+
+      function bindSelect(id, key, { rebuild = false } = {}) {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('change', () => {
+          const nextConfig = { ...state.config, [key]: el.value };
+          if (rebuild) setConfig({ seed: state.seed, title: state.title, cta: state.cta, config: nextConfig });
+          else state.config = nextConfig;
+        });
+      }
+
+      const presetSelect = $('presetSelect');
+      DAILY_PRESETS.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = String(p.day);
+        opt.textContent = `Day ${p.day}: ${p.slug.replace(/-/g, ' ')}`;
+        presetSelect.appendChild(opt);
+      });
+      presetSelect.addEventListener('change', () => {
+        const p = DAILY_PRESETS.find((item) => item.day === Number(presetSelect.value));
+        if (p) setConfig({ seed: 1000 + p.day, title: p.title, cta: p.cta, config: p.config });
+      });
+
+      $('play').addEventListener('click', togglePlay);
+      $('resetBtn').addEventListener('click', () => {
+        setConfig({ seed: state.seed, title: state.title, cta: state.cta, config: state.config });
+      });
+      $('randomSeedBtn').addEventListener('click', () => {
+        const palettes = Object.keys(PALETTES);
+        const patterns = ['alternating', 'accelerating', 'golden', 'counter_pairs'];
+        const modes = ['ascend_reveal', 'pendulum', 'ascend_loop', 'top_kaleidoscope'];
+        const nextSeed = Math.floor(Math.random() * 90000) + 1000;
+        const r = seeded(nextSeed);
+        setConfig({
+          seed: nextSeed,
+          title: state.title,
+          cta: state.cta,
+          config: {
+            ...state.config,
+            palette: palettes[Math.floor(r() * palettes.length)],
+            rotationPattern: patterns[Math.floor(r() * patterns.length)],
+            cameraMode: modes[Math.floor(r() * modes.length)],
+            rotSpeed: Number((0.75 + r() * 0.9).toFixed(2))
+          }
+        });
+      });
+      $('topViewBtn').addEventListener('click', () => {
+        state.manualTopView = !state.manualTopView;
+        state.manualOrbit = { azOffset: 0, elevOffset: 0 };
+      });
+      $('sidebarToggle').addEventListener('click', () => $('sidebar').classList.toggle('open'));
+
+      // Pointer drag-to-orbit / click-to-play
+      const wrapper = $('canvasWrapper');
+      let dragStart = null;
+      let dragged = false;
+      wrapper.addEventListener('pointerdown', (e) => {
+        dragStart = { x: e.clientX, y: e.clientY, az: state.manualOrbit.azOffset, elev: state.manualOrbit.elevOffset };
+        dragged = false;
+        wrapper.setPointerCapture(e.pointerId);
+      });
+      wrapper.addEventListener('pointermove', (e) => {
+        if (!dragStart) return;
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        if (Math.hypot(dx, dy) > 6) {
+          dragged = true;
+          state.manualOrbit.azOffset = dragStart.az - dx * 0.0065;
+          state.manualOrbit.elevOffset = dragStart.elev + dy * 0.0055;
+        }
+      });
+      wrapper.addEventListener('pointerup', (e) => {
+        if (dragStart && !dragged) togglePlay();
+        dragStart = null;
+        try { wrapper.releasePointerCapture(e.pointerId); } catch {}
+      });
+
+      // Browser WebM Recorder
+      let browserRecorder = null;
+      let browserChunks = [];
+      $('recordBtn').addEventListener('click', () => {
+        const btn = $('recordBtn');
+        if (browserRecorder && browserRecorder.state !== 'inactive') {
+          browserRecorder.stop();
+          btn.textContent = 'Record WebM';
+          btn.classList.remove('recording');
+          return;
+        }
+        initAudio();
+        if (!state.running) togglePlay();
+        const videoStream = canvas.captureStream(60);
+        const audioTracks = state.mediaDest ? state.mediaDest.stream.getAudioTracks() : [];
+        const combined = new MediaStream([...videoStream.getVideoTracks(), ...audioTracks]);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
+          : MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
+            ? 'video/webm;codecs=vp8,opus'
+            : 'video/webm';
+        browserChunks = [];
+        browserRecorder = new MediaRecorder(combined, { mimeType, videoBitsPerSecond: 14_000_000 });
+        browserRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) browserChunks.push(ev.data); };
+        browserRecorder.onstop = () => {
+          const blob = new Blob(browserChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `chakra-mandala-3d-seed-${state.seed}.webm`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+        };
+        browserRecorder.start(250);
+        btn.textContent = 'Stop & Save';
+        btn.classList.add('recording');
+      });
+
+      $('hookTitleInput').addEventListener('input', (e) => { state.title = e.target.value; });
+      $('showHookToggle').addEventListener('change', (e) => { state.config.showHook = e.target.checked; });
+      $('showFreqToggle').addEventListener('change', (e) => { state.config.showFreq = e.target.checked; });
+      $('showParticlesToggle').addEventListener('change', (e) => { state.config.showParticles = e.target.checked; });
+
+      bindSelect('cameraModeSelect', 'cameraMode');
+      bindSelect('rotationPatternSelect', 'rotationPattern');
+      bindSelect('paletteSelect', 'palette', { rebuild: true });
+      bindSelect('tuningSelect', 'tuning');
+
+      bindRange('duration', 'durationVal', 'duration', { fmt: (v) => `${Number(v).toFixed(1)}s` });
+      bindRange('camDist', 'camDistVal', 'camDist', { fmt: (v) => Number(v).toFixed(1) });
+      bindRange('orbitSpeed', 'orbitSpeedVal', 'orbitSpeed', { fmt: (v) => `${Number(v).toFixed(2)} rad/s` });
+      bindRange('layerSpacing', 'layerSpacingVal', 'layerSpacing', { rebuild: true, fmt: (v) => Number(v).toFixed(2) });
+      bindRange('rotSpeed', 'rotSpeedVal', 'rotSpeed', { fmt: (v) => `${Number(v).toFixed(2)}x` });
+      bindRange('glow', 'glowVal', 'glow', { fmt: (v) => Number(v).toFixed(2) });
+      bindRange('beamIntensity', 'beamIntensityVal', 'beamIntensity', { fmt: (v) => Number(v).toFixed(2) });
+
+      // Initialize & start render loop
+      setConfig(DEFAULT_SETUP);
+      requestAnimationFrame(loop);
+
+      // ---- Resonance Loops Standard Automation API ----
+      window.__SIM_API__ = {
+        getDailyPresets: () => DAILY_PRESETS,
+        getDefaultSetup: () => DEFAULT_SETUP,
+        loadConfig: (payload) => {
+          initAudio();
+          setConfig(payload || DEFAULT_SETUP);
+        },
+        start: () => {
+          initAudio();
+          state.running = true;
+          const playBtn = $('play');
+          if (playBtn) playBtn.textContent = 'Pause';
+          const hint = $('audioHint');
+          if (hint) hint.classList.remove('visible');
+        },
+        stepSeconds: (seconds) => {
+          const prev = state.running;
+          state.running = true;
+          const frames = Math.ceil(seconds * 60);
+          for (let i = 0; i < frames; i++) step(1 / 60);
+          render();
+          state.running = prev;
+        },
+        getState: () => ({
+          elapsed: state.elapsed,
+          bounceCount: state.hits,
+          completed: state.completed,
+          winner: state.completed ? 'CROWN REVEAL' : null,
+          activeRings: state.layers.length,
+          ballCount: state.layers.length
+        }),
+        dryRun: ({ seed, config, maxSeconds = 14 }) => {
+          const wasRunning = state.running;
+          state.running = false;
+          setConfig({ seed, title: '', config });
+          state.running = true;
+          const frames = Math.ceil(maxSeconds * 60);
+          for (let f = 0; f < frames; f++) {
+            step(1 / 60);
+            if (state.completed) break;
+          }
+          const result = {
+            elapsed: state.elapsed,
+            bounceCount: state.hits,
+            completed: state.completed,
+            winner: state.completed ? 'CROWN REVEAL' : null,
+            activeRings: state.layers.length,
+            ballCount: state.layers.length
+          };
+          state.running = wasRunning;
+          setConfig(DEFAULT_SETUP);
+          return result;
+        },
+        startCapture: () => {
+          initAudio();
+          const video = canvas.captureStream(60);
+          const tracks = state.mediaDest ? state.mediaDest.stream.getAudioTracks() : [];
+          state.recorder = new MediaRecorder(
+            new MediaStream([...video.getVideoTracks(), ...tracks]),
+            { mimeType: 'video/webm;codecs=vp8,opus', videoBitsPerSecond: 14_000_000 }
+          );
+          state.chunks = [];
+          state.recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) state.chunks.push(ev.data); };
+          state.recorder.start(250);
+          state.running = true;
+        },
+        stopCaptureBase64: () => new Promise((resolve) => {
+          if (!state.recorder || state.recorder.state === 'inactive') return resolve('');
+          state.recorder.onstop = async () => {
+            const bytes = new Uint8Array(await new Blob(state.chunks, { type: 'video/webm' }).arrayBuffer());
+            let binary = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+              binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            }
+            resolve(btoa(binary));
+          };
+          state.recorder.stop();
+          state.running = false;
+        })
+      };
+    })();
+  </script>
+  <script src="../shared/controls-collapse.js"></script>
+</body>
+</html>
